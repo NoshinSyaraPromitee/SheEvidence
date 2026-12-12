@@ -1,0 +1,130 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router";
+import { PrecisionBadge } from "../components/Badges";
+import { api } from "../lib/api";
+import { errorMessage } from "../lib/errors";
+import { useT } from "../lib/i18n";
+import { CATEGORIES, type Category, type DatePrecision, type Incident } from "../lib/types";
+
+export default function Incidents() {
+  const { t } = useT();
+  const nav = useNavigate();
+  const [items, setItems] = useState<Incident[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [form, setForm] = useState({
+    title: "",
+    category: "harassment" as Category,
+    narrative: "",
+    occurred_at: "",
+    date_precision: "exact" as DatePrecision,
+  });
+
+  useEffect(() => {
+    api.listIncidents().then(setItems).catch((e) => setErr(errorMessage(e)));
+  }, []);
+
+  async function create(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const inc = await api.createIncident({
+        ...form,
+        title: form.title.trim() || "Notes",
+        occurred_at: form.date_precision === "unknown" ? null : form.occurred_at || null,
+      });
+      nav(`/incidents/${inc.id}`);
+    } catch (e2) {
+      setErr(errorMessage(e2));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">{t("incidents")}</h1>
+        {!showForm && (
+          <button className="btn-primary" onClick={() => setShowForm(true)}>
+            + {t("newIncident")}
+          </button>
+        )}
+      </div>
+
+      {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
+
+      {showForm && (
+        <form onSubmit={create} className="card grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label className="label" htmlFor="title">{t("title")}</label>
+            <input id="title" className="input" value={form.title} maxLength={80}
+              onChange={(e) => setForm({ ...form, title: e.target.value })} />
+            <p className="mt-1 text-xs text-slate-500">{t("titleHint")}</p>
+          </div>
+          <div>
+            <label className="label" htmlFor="cat">{t("category")}</label>
+            <select id="cat" className="input" value={form.category}
+              onChange={(e) => setForm({ ...form, category: e.target.value as Category })}>
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>{t(`cat_${c}`)}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="label" htmlFor="prec">{t("precision")}</label>
+            <select id="prec" className="input" value={form.date_precision}
+              onChange={(e) => setForm({ ...form, date_precision: e.target.value as DatePrecision })}>
+              <option value="exact">{t("prec_exact")}</option>
+              <option value="approximate">{t("prec_approximate")}</option>
+              <option value="unknown">{t("prec_unknown")}</option>
+            </select>
+          </div>
+          {form.date_precision !== "unknown" && (
+            <div>
+              <label className="label" htmlFor="date">{t("occurredAt")}</label>
+              <input id="date" type="date" className="input" value={form.occurred_at}
+                max={new Date().toISOString().slice(0, 10)}
+                onChange={(e) => setForm({ ...form, occurred_at: e.target.value })} />
+            </div>
+          )}
+          <div className="sm:col-span-2">
+            <label className="label" htmlFor="narr">{t("narrative")}</label>
+            <textarea id="narr" rows={5} className="input" value={form.narrative}
+              onChange={(e) => setForm({ ...form, narrative: e.target.value })} />
+            <p className="mt-1 text-xs text-slate-500">{t("narrativeHint")}</p>
+          </div>
+          <div className="flex justify-end gap-2 sm:col-span-2">
+            <button type="button" className="btn-ghost" onClick={() => setShowForm(false)}>{t("cancel")}</button>
+            <button className="btn-primary" disabled={busy}>{busy ? t("saving") : t("save")}</button>
+          </div>
+        </form>
+      )}
+
+      {items === null && !err && <p className="text-slate-500">{t("loading")}</p>}
+      {items?.length === 0 && !showForm && (
+        <div className="card text-center text-slate-600">{t("noIncidents")}</div>
+      )}
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {items?.map((i) => (
+          <li key={i.id}>
+            <Link to={`/incidents/${i.id}`} className="card block transition hover:border-violet-400">
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="font-semibold">{i.title}</h2>
+                <span className="text-xs text-slate-500">{t(`cat_${i.category}`)}</span>
+              </div>
+              <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
+                <PrecisionBadge p={i.date_precision} />
+                <span>{i.occurred_at ?? "—"}</span>
+                <span className="ml-auto">
+                  {t("created")} {new Date(i.created_at).toLocaleDateString()}
+                </span>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

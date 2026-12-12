@@ -1,0 +1,157 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router";
+import { api } from "../lib/api";
+import { errorMessage } from "../lib/errors";
+import { formatBytes } from "../lib/hash";
+import { useT } from "../lib/i18n";
+import type { Artifacts, Country, EvidenceItem, Incident } from "../lib/types";
+
+export default function Report() {
+  const { id = "" } = useParams();
+  const { t } = useT();
+  const [inc, setInc] = useState<Incident | null>(null);
+  const [ev, setEv] = useState<EvidenceItem[]>([]);
+  const [art, setArt] = useState<Artifacts | null>(null);
+  const [country, setCountry] = useState<Country>("BD");
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    Promise.all([api.getIncident(id), api.listEvidence(id), api.getArtifacts(id)])
+      .then(([i, e, a]) => {
+        setInc(i);
+        setEv(e);
+        setArt(a);
+      })
+      .catch((e) => setErr(errorMessage(e)));
+  }, [id]);
+
+  const approved = (art?.timeline?.events ?? [])
+    .filter((e) => e.review_status === "approved")
+    .sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999"));
+  const summaryOk = art?.timeline?.summary_status === "approved" && art.timeline.summary.trim();
+  const fileName = (evId: string) => ev.find((e) => e.id === evId)?.original_filename ?? evId;
+
+  async function exportPdf() {
+    setBusy(true);
+    setErr(null);
+    try {
+      const blob = await api.exportReport(id, country);
+      if (!blob) {
+        window.print(); // mock mode: browser "Save as PDF" keeps Bangla text intact
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `record-${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      setErr(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!inc || !art) return <p className="text-slate-500">{err ?? t("loading")}</p>;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3 print:hidden">
+        <Link to={`/incidents/${id}/timeline`} className="text-sm text-violet-700 underline">← {t("timeline")}</Link>
+        <label className="ml-auto flex items-center gap-2 text-sm">
+          {t("jurisdiction")}
+          <select className="input w-auto" value={country} onChange={(e) => setCountry(e.target.value as Country)}>
+            <option value="BD">Bangladesh</option>
+            <option value="PK">Pakistan</option>
+          </select>
+        </label>
+        <button className="btn-primary" onClick={exportPdf} disabled={busy}>⬇ {t("exportPdf")}</button>
+      </div>
+      <p className="text-sm text-slate-600 print:hidden">{t("onlyApproved")}</p>
+      {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 print:hidden">{err}</p>}
+      {approved.length === 0 && (
+        <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 print:hidden">
+          {t("nothingApproved")}
+        </p>
+      )}
+
+      <article className="card space-y-6 print:border-0 print:p-0 print:shadow-none">
+        <header className="border-b border-slate-200 pb-4">
+          <p className="text-xs font-semibold tracking-wide text-violet-700 uppercase">{t("confidential")}</p>
+          <h1 className="mt-1 text-2xl font-bold">{t("reportTitle")}: {inc.title}</h1>
+          <dl className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+            <div><dt className="text-slate-500">Ref</dt><dd className="font-mono text-xs">{inc.id.slice(0, 8)}</dd></div>
+            <div><dt className="text-slate-500">{t("category")}</dt><dd>{t(`cat_${inc.category}`)}</dd></div>
+            <div><dt className="text-slate-500">{t("jurisdiction")}</dt><dd>{country === "BD" ? "Bangladesh" : "Pakistan"}</dd></div>
+            <div><dt className="text-slate-500">{t("preparedOn")}</dt><dd>{new Date().toLocaleDateString()}</dd></div>
+          </dl>
+        </header>
+
+        <section>
+          <h2 className="mb-2 font-semibold">{t("userAccount")}</h2>
+          <p className="whitespace-pre-wrap text-sm">{inc.narrative || "—"}</p>
+          <p className="mt-2 text-xs text-slate-500">
+            {t("occurredAt")} {inc.occurred_at ?? "—"} ({t(`prec_${inc.date_precision}`)})
+          </p>
+        </section>
+
+        {summaryOk && (
+          <section>
+            <h2 className="mb-2 font-semibold">{t("summary")} <span className="text-xs font-normal text-slate-500">(AI-assisted, user-reviewed)</span></h2>
+            <p className="text-sm">{art.timeline!.summary}</p>
+          </section>
+        )}
+
+        <section>
+          <h2 className="mb-2 font-semibold">{t("chronology")} <span className="text-xs font-normal text-slate-500">(AI-assisted, user-reviewed)</span></h2>
+          {approved.length === 0 ? (
+            <p className="text-sm text-slate-500">—</p>
+          ) : (
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-300 text-xs text-slate-500">
+                <tr><th className="py-1 pr-2">#</th><th className="pr-2">{t("eventDate")}</th><th className="pr-2">{t("eventText")}</th><th>{t("source")}</th></tr>
+              </thead>
+              <tbody>
+                {approved.map((e, i) => (
+                  <tr key={e.id} className="border-b border-slate-100 align-top">
+                    <td className="py-1.5 pr-2">{i + 1}</td>
+                    <td className="pr-2 whitespace-nowrap">{e.date ?? "—"} <span className="text-xs text-slate-500">({t(`prec_${e.precision}`)})</span></td>
+                    <td className="pr-2">{e.event}</td>
+                    <td className="text-xs break-all">{fileName(e.source_evidence_id)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+
+        <section>
+          <h2 className="mb-2 font-semibold">{t("evidenceIndex")}</h2>
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-slate-300 text-slate-500">
+              <tr><th className="py-1 pr-2">#</th><th className="pr-2">File</th><th className="pr-2">{t("uploadedAt")}</th><th className="pr-2">{t("fileSize")}</th><th>SHA-256</th></tr>
+            </thead>
+            <tbody>
+              {ev.map((e, i) => (
+                <tr key={e.id} className="border-b border-slate-100 align-top">
+                  <td className="py-1.5 pr-2">{i + 1}</td>
+                  <td className="pr-2 break-all">{e.original_filename}</td>
+                  <td className="pr-2 whitespace-nowrap">{new Date(e.uploaded_at).toLocaleString()}</td>
+                  <td className="pr-2 whitespace-nowrap">{formatBytes(e.size)}</td>
+                  <td className="font-mono break-all">{e.sha256_server ?? e.sha256_client}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section className="rounded-lg bg-slate-50 p-4 text-xs text-slate-600 print:bg-white print:p-0">
+          <h2 className="mb-1 font-semibold text-slate-800">{t("reviewNote")}</h2>
+          <p>{t("reviewNoteText")}</p>
+        </section>
+      </article>
+    </div>
+  );
+}
