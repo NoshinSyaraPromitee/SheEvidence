@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+import GapPanel from "../components/GapPanel";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
 import { formatBytes } from "../lib/hash";
@@ -70,6 +71,7 @@ export default function Report() {
         <button className="btn-primary" onClick={exportPdf} disabled={busy}>⬇ {t("exportPdf")}</button>
       </div>
       <p className="text-sm text-slate-600 print:hidden">{t("onlyApproved")}</p>
+      <GapPanel incident={inc} onUpdated={setInc} />
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 print:hidden">{err}</p>}
       {approved.length === 0 && (
         <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 print:hidden">
@@ -146,6 +148,11 @@ export default function Report() {
             </tbody>
           </table>
         </section>
+
+        <p className="text-xs text-slate-600">
+          {t("manifestInReport")}{" "}
+          <Link to={`/incidents/${id}/passport`} className="underline print:no-underline">{t("passport")}</Link>
+        </p>
 
         <section className="rounded-lg bg-slate-50 p-4 text-xs text-slate-600 print:bg-white print:p-0">
           <h2 className="mb-1 font-semibold text-slate-800">{t("reviewNote")}</h2>

@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState, type DragEvent } from "react"
 import { Link, useNavigate, useParams } from "react-router";
 import { HashMatch, PrecisionBadge } from "../components/Badges";
 import ConsentDialog from "../components/ConsentDialog";
+import JourneyCard from "../components/JourneyCard";
+import WitnessPanel from "../components/WitnessPanel";
 import { api } from "../lib/api";
-import { ALLOWED_MIME, MAX_FILE_BYTES, USE_MOCK } from "../lib/config";
+import { ALLOWED_MIME, MAX_FILE_BYTES } from "../lib/config";
 import { errorMessage } from "../lib/errors";
 import { formatBytes, sha256File, shortHash } from "../lib/hash";
 import { useT } from "../lib/i18n";
@@ -97,16 +99,7 @@ export default function IncidentDetail() {
     setProcessing(true);
     setErr(null);
     try {
-      await api.processIncident(id);
-      if (!USE_MOCK) {
-        // Backend runs OCR in a background task: poll until the timeline exists.
-        const started = Date.now();
-        while (Date.now() - started < 120_000) {
-          const a = await api.getArtifacts(id);
-          if (a.timeline) break;
-          await new Promise((r) => setTimeout(r, 2000));
-        }
-      }
+      await api.processIncident(id); // http mode polls the background OCR jobs inside
       nav(`/incidents/${id}/ocr`);
     } catch (e) {
       setErr(errorMessage(e));
@@ -145,9 +138,15 @@ export default function IncidentDetail() {
             <Link className="btn-ghost" to={`/incidents/${id}/ocr`}>{t("ocrReview")}</Link>
             <Link className="btn-ghost" to={`/incidents/${id}/timeline`}>{t("timeline")}</Link>
             <Link className="btn-ghost" to={`/incidents/${id}/report`}>{t("report")}</Link>
+            <Link className="btn-ghost" to={`/incidents/${id}/passport`}>{t("passport")}</Link>
+            <Link className="btn-ghost" to={`/incidents/${id}/graph`}>{t("graph")}</Link>
+            <Link className="btn-ghost" to={`/incidents/${id}/share`}>{t("trustedCircle")}</Link>
           </nav>
         </div>
         {inc.narrative && <p className="mt-4 whitespace-pre-wrap text-slate-800">{inc.narrative}</p>}
+        {(inc.involved_accounts ?? []).length > 0 && (
+          <p className="mt-2 text-xs text-slate-500">{t("accountsInvolved")}: {inc.involved_accounts.join(", ")}</p>
+        )}
       </section>
 
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
@@ -222,6 +221,9 @@ export default function IncidentDetail() {
           {processing ? t("organizing") : `✦ ${t("organize")}`}
         </button>
       </section>
+
+      <JourneyCard incidentId={id} />
+      <WitnessPanel incidentId={id} />
 
       <section className="border-t border-slate-200 pt-4">
         {!confirmDelete ? (

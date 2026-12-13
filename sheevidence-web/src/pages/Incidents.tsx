@@ -3,11 +3,13 @@ import { Link, useNavigate } from "react-router";
 import { PrecisionBadge } from "../components/Badges";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
-import { useT } from "../lib/i18n";
-import { CATEGORIES, type Category, type DatePrecision, type Incident } from "../lib/types";
+import { useT, type Key } from "../lib/i18n";
+import { useSafety } from "../lib/safety";
+import { CATEGORIES, REGIONS, type Category, type DatePrecision, type Incident, type Region } from "../lib/types";
 
 export default function Incidents() {
   const { t } = useT();
+  const { settings } = useSafety();
   const nav = useNavigate();
   const [items, setItems] = useState<Incident[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -19,6 +21,9 @@ export default function Incidents() {
     narrative: "",
     occurred_at: "",
     date_precision: "exact" as DatePrecision,
+    accounts: "",
+    region_code: "" as Region | "",
+    share_anonymized: false,
   });
 
   useEffect(() => {
@@ -29,8 +34,11 @@ export default function Incidents() {
     e.preventDefault();
     setBusy(true);
     try {
+      const { accounts, region_code, ...rest } = form;
       const inc = await api.createIncident({
-        ...form,
+        ...rest,
+        region_code: region_code || null,
+        involved_accounts: accounts.split(",").map((a) => a.trim()).filter(Boolean),
         title: form.title.trim() || "Notes",
         occurred_at: form.date_precision === "unknown" ? null : form.occurred_at || null,
       });
@@ -95,6 +103,25 @@ export default function Incidents() {
               onChange={(e) => setForm({ ...form, narrative: e.target.value })} />
             <p className="mt-1 text-xs text-slate-500">{t("narrativeHint")}</p>
           </div>
+          <div className="sm:col-span-2">
+            <label className="label" htmlFor="acc">{t("accountsInvolved")}</label>
+            <input id="acc" className="input" value={form.accounts} placeholder="@handle, +8801…"
+              onChange={(e) => setForm({ ...form, accounts: e.target.value })} />
+            <p className="mt-1 text-xs text-slate-500">{t("accountsHint")}</p>
+          </div>
+          <div>
+            <label className="label" htmlFor="region">{t("region")}</label>
+            <select id="region" className="input" value={form.region_code}
+              onChange={(e) => setForm({ ...form, region_code: e.target.value as Region | "" })}>
+              <option value="">{t("regionNone")}</option>
+              {REGIONS.map((r) => <option key={r} value={r}>{t(`region_${r}` as Key)}</option>)}
+            </select>
+          </div>
+          <label className="flex items-start gap-2 self-end text-sm">
+            <input type="checkbox" className="mt-1" checked={form.share_anonymized}
+              onChange={(e) => setForm({ ...form, share_anonymized: e.target.checked })} />
+            <span>{t("shareAnonymized")}<span className="block text-xs text-slate-500">{t("shareAnonymizedHint")}</span></span>
+          </label>
           <div className="flex justify-end gap-2 sm:col-span-2">
             <button type="button" className="btn-ghost" onClick={() => setShowForm(false)}>{t("cancel")}</button>
             <button className="btn-primary" disabled={busy}>{busy ? t("saving") : t("save")}</button>
@@ -110,13 +137,14 @@ export default function Incidents() {
         {items?.map((i) => (
           <li key={i.id}>
             <Link to={`/incidents/${i.id}`} className="card block transition hover:border-violet-400">
+              {/* Discreet mode: nothing sensitive on the home list, only a neutral label and date. */}
               <div className="flex items-start justify-between gap-2">
-                <h2 className="font-semibold">{i.title}</h2>
-                <span className="text-xs text-slate-500">{t(`cat_${i.category}`)}</span>
+                <h2 className="font-semibold">{settings.discreet ? t("discreetItem") : i.title}</h2>
+                {!settings.discreet && <span className="text-xs text-slate-500">{t(`cat_${i.category}`)}</span>}
               </div>
               <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
-                <PrecisionBadge p={i.date_precision} />
-                <span>{i.occurred_at ?? "—"}</span>
+                {!settings.discreet && <PrecisionBadge p={i.date_precision} />}
+                {!settings.discreet && <span>{i.occurred_at ?? "—"}</span>}
                 <span className="ml-auto">
                   {t("created")} {new Date(i.created_at).toLocaleDateString()}
                 </span>

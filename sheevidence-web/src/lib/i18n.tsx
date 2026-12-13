@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { bn2, en2 } from "./strings";
 
 export type Lang = "en" | "bn";
 
@@ -133,6 +134,7 @@ const en = {
   error: "Something went wrong",
   back: "Back",
   footer: "Demo uses synthetic data only. Not legal advice.",
+  ...en2,
 };
 
 export type Key = keyof typeof en;
@@ -255,6 +257,7 @@ const bn: Record<Key, string> = {
   error: "কিছু একটা সমস্যা হয়েছে",
   back: "ফিরে যান",
   footer: "ডেমোতে শুধু কৃত্রিম তথ্য ব্যবহার করা হয়েছে। এটি আইনি পরামর্শ নয়।",
+  ...bn2,
 };
 
 const dicts: Record<Lang, Record<Key, string>> = { en, bn };
