@@ -5,7 +5,8 @@
    Palettes are remapped so every screen is reskinned at once:
    - white  = card/surface colour (dark glass)
    - slate  = neutrals, inverted (50 = darkest, 900 = brightest text)
-   - violet = 50-300 purple tints, 400-950 flame yellow (buttons, links, headings) */
+   - violet = 50-300 purple tints, 400-950 flame yellow (buttons, links, headings)
+   The moving stars are drawn by components/Starfield.tsx. */
 @theme {
   --font-sans: "Times New Roman", Tinos, Kalpurush, "Noto Sans Bengali", serif;
 
@@ -68,53 +69,34 @@
   --color-yellow-900: #fff2a3;
 }
 
-html { -webkit-text-size-adjust: 100%; color-scheme: dark; background-color: #0c0519; }
+html {
+  -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+  background-color: #0c0519;
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% 110%, rgb(170 80 230 / 0.55), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgb(225 255 90 / 0.10), transparent 70%),
+    linear-gradient(180deg, #07030f 0%, #180933 38%, #3a1366 78%, #5d1f8f 100%);
+  background-attachment: fixed;
+  min-height: 100%;
+}
 body {
   @apply text-slate-900 antialiased;
   line-height: 1.65;
   font-size: 1.0625rem;
   min-height: 100dvh;
-  background:
-    radial-gradient(ellipse 90% 55% at 50% 110%, rgb(170 80 230 / 0.55), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 50% 100%, rgb(225 255 90 / 0.10), transparent 70%),
-    linear-gradient(180deg, #07030f 0%, #180933 38%, #3a1366 78%, #5d1f8f 100%);
-  background-attachment: fixed;
 }
 
-/* Starfield: two layers of small golden and white stars that twinkle out of step. */
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
+/* Brand mark: the flame flickers, the sparks glint. */
+@keyframes flicker {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  30% { transform: scale(0.95, 1.05) rotate(-2deg); }
+  60% { transform: scale(1.03, 0.97) rotate(1.5deg); }
 }
-body::before {
-  background-image:
-    radial-gradient(1.6px 1.6px at 23px 31px, #fff6a6, transparent),
-    radial-gradient(1.1px 1.1px at 151px 97px, #ffffff, transparent),
-    radial-gradient(2px 2px at 89px 171px, #f3ff7a, transparent),
-    radial-gradient(1.2px 1.2px at 233px 43px, #ffe9a0, transparent),
-    radial-gradient(1.4px 1.4px at 281px 203px, #ffffff, transparent),
-    radial-gradient(1px 1px at 47px 241px, #fff6a6, transparent),
-    radial-gradient(1.3px 1.3px at 191px 251px, #e9dcff, transparent);
-  background-size: 317px 263px;
-  animation: twinkle 5s ease-in-out infinite alternate;
-}
-body::after {
-  background-image:
-    radial-gradient(2.4px 2.4px at 61px 83px, #f6ff8a, transparent),
-    radial-gradient(1.3px 1.3px at 347px 19px, #ffffff, transparent),
-    radial-gradient(1.8px 1.8px at 211px 293px, #ffe27a, transparent),
-    radial-gradient(1.1px 1.1px at 431px 157px, #e9dcff, transparent),
-    radial-gradient(1.6px 1.6px at 127px 347px, #fff6a6, transparent),
-    radial-gradient(1.2px 1.2px at 467px 331px, #ffffff, transparent);
-  background-size: 503px 379px;
-  background-position: 37px 59px;
-  animation: twinkle 7s ease-in-out 1.5s infinite alternate-reverse;
-}
-@keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+@keyframes glint { 0%, 100% { opacity: 0.35; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.15); } }
+.mark-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.9s ease-in-out infinite; }
+.mark-spark { transform-box: fill-box; transform-origin: center; animation: glint 2.6s ease-in-out infinite; }
+.mark-spark-late { animation-delay: 1.3s; }
 
 /* Each language gets its own face. Kalpurush loads from index.html; Nastaliq, Tinos and Noto Bengali are self-hosted. */
 html:lang(bn) body { font-family: Kalpurush, "Noto Sans Bengali", "Times New Roman", Tinos, serif; line-height: 1.75; }
@@ -181,8 +163,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) sepia(
     --color-violet-900: #2e1065;
   }
   html { color-scheme: light; }
-  body { background: #fff !important; }
-  body::before, body::after { display: none; }
+  html, body { background: #fff !important; }
   h1 { text-shadow: none; }
   .card { backdrop-filter: none; box-shadow: none; }
   @page { margin: 16mm; }

@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import App from "./App";
+import Starfield from "./components/Starfield";
 import { AuthProvider } from "./lib/auth";
 import { I18nProvider } from "./lib/i18n";
 import { SafetyProvider } from "./lib/safety";
@@ -15,6 +16,7 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
+    <Starfield />
     <BrowserRouter>
       <I18nProvider>
         <SafetyProvider>
