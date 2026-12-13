@@ -181,5 +181,5 @@ export default function Starfield() {
     };
   }, []);
 
-  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 print:hidden" />;
+  return <canvas ref={ref} aria-hidden="true" className="starfield pointer-events-none fixed inset-0 -z-10 print:hidden" />;
 }

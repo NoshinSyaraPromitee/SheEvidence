@@ -1,3 +1,5 @@
+import { Sparkles, TriangleAlert } from "lucide-react";
+import Icon from "../components/Icon";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
@@ -42,7 +44,6 @@ export default function ScamCheck() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">{t("scamCheck")}</h1>
-      <p className="text-sm text-slate-600">{t("scamIntro")}</p>
       <section className="card space-y-3">
         {incidents.length > 0 && (
           <label className="block text-sm">
@@ -58,7 +59,7 @@ export default function ScamCheck() {
           <textarea className="input" rows={8} value={text} onChange={(e) => setText(e.target.value)} />
         </label>
         <button className="btn-primary" onClick={run} disabled={busy || !text.trim()}>
-          {busy ? t("loading") : `✦ ${t("scamExplain")}`}
+          {busy ? t("loading") : <><Icon name="spark" /> {t("scamExplain")}</>}
         </button>
       </section>
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
@@ -66,7 +67,7 @@ export default function ScamCheck() {
       <ul className="space-y-3">
         {findings?.map((f) => (
           <li key={f.signal} className="card space-y-2">
-            <h2 className="font-semibold">⚠ {t(`sig_${f.signal}` as Key)}</h2>
+            <h2 className="font-semibold"><Icon name="warn" /> {t(`sig_${f.signal}` as Key)}</h2>
             <p className="text-sm text-slate-700">{t(`sig_${f.signal}_why` as Key)}</p>
             <blockquote className="border-s-4 border-amber-300 ps-3 text-xs text-slate-600" dir="auto">“{f.quote}”</blockquote>
           </li>

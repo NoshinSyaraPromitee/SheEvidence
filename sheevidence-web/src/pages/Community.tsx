@@ -47,7 +47,6 @@ export default function Community() {
           <Bars title={t("byRegion")} buckets={data.by_region} prefix="region_" threshold={data.threshold} />
         </div>
       )}
-      <p className="text-xs text-slate-500">{data && t("communitySafeguards").replace("{n}", String(data.threshold))}</p>
       <div className="grid gap-4 md:grid-cols-3">
         {GUIDES.map((g) => (
           <section key={g} className="card space-y-2">

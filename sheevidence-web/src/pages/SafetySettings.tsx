@@ -68,7 +68,6 @@ export default function SafetySettings() {
             </label>
           </>
         )}
-        <p className="text-xs text-slate-500">{t("pinNote")}</p>
       </section>
     </div>
   );

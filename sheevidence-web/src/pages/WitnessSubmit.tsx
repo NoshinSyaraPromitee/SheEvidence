@@ -1,3 +1,6 @@
+import { Check } from "lucide-react";
+import { useCalm } from "../lib/calm";
+import Icon from "../components/Icon";
 import Loading from "../components/Loading";
 import { useEffect, useState, type FormEvent } from "react";
 import { useParams } from "react-router";
@@ -16,6 +19,7 @@ export default function WitnessSubmit() {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  useCalm(done ? 1 : 0.1 + (name.trim() ? 0.1 : 0) + Math.min(statement.trim().length / 300, 1) * 0.4 + (files.length ? 0.15 : 0));
 
   useEffect(() => {
     api.checkWitnessInvite(token).then(setInvite).catch((e) => setErr(errorMessage(e)));
@@ -35,7 +39,7 @@ export default function WitnessSubmit() {
     }
   }
 
-  if (done) return <p className="card text-emerald-800">✓ {t("witnessThanks")}</p>;
+  if (done) return <p className="card text-emerald-800"><Icon name="check" /> {t("witnessThanks")}</p>;
   if (!invite) return err ? <p className="card text-slate-700">{err}</p> : <Loading />;
 
   return (

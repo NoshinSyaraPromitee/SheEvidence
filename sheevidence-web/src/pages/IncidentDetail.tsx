@@ -1,3 +1,6 @@
+import { ArrowLeft, Sparkles } from "lucide-react";
+import { useCalm } from "../lib/calm";
+import Icon from "../components/Icon";
 import Loading, { Splash } from "../components/Loading";
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
@@ -32,6 +35,7 @@ export default function IncidentDetail() {
   const [consentOpen, setConsentOpen] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  useCalm(0.35 + Math.min(evidence.length, 3) * 0.07);
 
   const load = useCallback(async () => {
     try {
@@ -122,7 +126,7 @@ export default function IncidentDetail() {
 
   return (
     <div className="space-y-6">
-      <Link to="/incidents" className="text-sm text-violet-700 underline"><span className="flip-rtl">←</span> {t("back")}</Link>
+      <Link to="/incidents" className="text-sm text-violet-700 underline"><span className="flip-rtl"><Icon name="left" /></span> {t("back")}</Link>
 
       <section className="card">
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -219,7 +223,7 @@ export default function IncidentDetail() {
       <section className="card flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-slate-600">{t("organizeHint")}</p>
         <button className="btn-primary" onClick={startOrganize} disabled={processing || evidence.length === 0}>
-          {processing ? t("organizing") : `✦ ${t("organize")}`}
+          {processing ? t("organizing") : <><Icon name="spark" /> {t("organize")}</>}
         </button>
       </section>
 

@@ -126,7 +126,6 @@ export const en = {
   deleteConfirm: "Delete this record and all its files forever?",
   deleteYes: "Yes, delete",
   // resources
-  resourcesIntro: "Phone numbers and places that can help. Numbers can change, so check the source.",
   verified: "Checked on",
   sourceLink: "Source",
   pkPending: "Help numbers for Pakistan are being checked. They will be here soon.",
@@ -250,7 +249,6 @@ const bn: Record<Key, string> = {
   deleteIncident: "রেকর্ড মুছুন",
   deleteConfirm: "এই রেকর্ড আর এর সব ফাইল একেবারে মুছে ফেলবেন?",
   deleteYes: "হ্যাঁ, মুছুন",
-  resourcesIntro: "যেসব নম্বর আর জায়গা থেকে সাহায্য পাবেন। নম্বর বদলাতে পারে, তাই উৎস দেখে নিন।",
   verified: "যাচাই করা হয়েছে",
   sourceLink: "উৎস",
   pkPending: "পাকিস্তানের সাহায্যের নম্বর যাচাই করা হচ্ছে। শিগগিরই এখানে থাকবে।",

@@ -1,3 +1,5 @@
+import { X } from "lucide-react";
+import Icon from "./Icon";
 import { useEffect } from "react";
 import { QUICK_EXIT_URL } from "../lib/config";
 import { useT } from "../lib/i18n";
@@ -36,7 +38,7 @@ export default function QuickExit() {
       aria-label={`${t("quickExit")} (Esc Esc)`}
       title="Esc Esc"
     >
-      ✕ {t("quickExit")}
+      <Icon name="x" /> {t("quickExit")}
     </button>
   );
 }

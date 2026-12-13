@@ -1,3 +1,5 @@
+import { Lock } from "lucide-react";
+import Icon from "./Icon";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router";
 import { api } from "../lib/api";
@@ -50,7 +52,7 @@ export default function Layout() {
             </Link>
             <div className="ms-auto flex items-center gap-2">
               {user && settings.lockEnabled && settings.pinHash && (
-                <button type="button" className="btn-ghost px-3 py-1.5" onClick={lock}>🔒 {t("lockNow")}</button>
+                <button type="button" className="btn-ghost px-3 py-1.5" onClick={lock}><Icon name="lock" /> {t("lockNow")}</button>
               )}
               <LanguageSelect />
               {user && (

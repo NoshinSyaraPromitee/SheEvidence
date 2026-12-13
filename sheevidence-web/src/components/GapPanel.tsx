@@ -1,3 +1,5 @@
+import { Check, Sparkles } from "lucide-react";
+import Icon from "./Icon";
 import { useState } from "react";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
@@ -46,10 +48,10 @@ export default function GapPanel({ incident, onUpdated }: { incident: Incident; 
           <h2 className="font-semibold">{t("gapTitle")}</h2>
           <p className="text-xs text-slate-500">{t("gapIntro")}</p>
         </div>
-        <button className="btn-ghost" onClick={check} disabled={busy}>{busy ? t("loading") : `✦ ${t("gapCheck")}`}</button>
+        <button className="btn-ghost" onClick={check} disabled={busy}>{busy ? t("loading") : <><Icon name="spark" /> {t("gapCheck")}</>}</button>
       </div>
       {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
-      {gaps?.length === 0 && <p className="text-sm text-emerald-800">✓ {t("gapNone")}</p>}
+      {gaps?.length === 0 && <p className="text-sm text-emerald-800"><Icon name="check" /> {t("gapNone")}</p>}
       <ul className="space-y-3">
         {gaps?.map((g) => (
           <li key={g.kind} className="rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm">

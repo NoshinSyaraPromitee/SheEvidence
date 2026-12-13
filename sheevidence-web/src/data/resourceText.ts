@@ -86,4 +86,29 @@ export const RESOURCE_TEXT: Record<string, Partial<Record<"en" | "bn" | "ur", Re
       contact: "01320002001 · 01320002002 · 01320002222",
     },
   },
+  "pk-15": {
+    en: { organization: "Police Emergency 15", purpose: "If you are in danger right now. Online crime reported on 15 is also sent to the cybercrime agency.", contact: "Call 15" },
+    bn: { organization: "পুলিশ জরুরি সেবা ১৫ (পাকিস্তান)", purpose: "এখনই বিপদে থাকলে। ১৫-এ জানানো অনলাইন অপরাধ সাইবার অপরাধ সংস্থার কাছেও যায়।", contact: "১৫-এ কল করুন" },
+    ur: { organization: "پولیس ایمرجنسی 15", purpose: "اگر ابھی خطرے میں ہیں۔ 15 پر بتایا گیا آن لائن جرم سائبر کرائم ادارے کو بھی بھیجا جاتا ہے۔", contact: "15 پر کال کریں" },
+  },
+  "pk-1099": {
+    en: { organization: "Human Rights Helpline 1099 (Ministry of Human Rights)", purpose: "Free legal advice and help, including for violence against women.", contact: "Call 1099 (free) · WhatsApp 0333-9085709" },
+    bn: { organization: "মানবাধিকার হেল্পলাইন ১০৯৯ (পাকিস্তান)", purpose: "বিনা খরচে আইনি পরামর্শ ও সাহায্য, নারীর ওপর সহিংসতার ক্ষেত্রেও।", contact: "১০৯৯-এ কল করুন (বিনা খরচে) · হোয়াটসঅ্যাপ 0333-9085709" },
+    ur: { organization: "انسانی حقوق ہیلپ لائن 1099 (وزارتِ انسانی حقوق)", purpose: "مفت قانونی مشورہ اور مدد، عورتوں پر تشدد کے معاملات میں بھی۔", contact: "1099 پر کال کریں (مفت) · واٹس ایپ 0333-9085709" },
+  },
+  "pk-1799": {
+    en: { organization: "Cybercrime helpline 1799 (NCCIA)", purpose: "Report online harassment, blackmail and other online crime.", contact: "Call 1799" },
+    bn: { organization: "সাইবার অপরাধ হেল্পলাইন ১৭৯৯ (পাকিস্তান)", purpose: "অনলাইনে হয়রানি, ব্ল্যাকমেইল বা অন্য অনলাইন অপরাধ জানান।", contact: "১৭৯৯-এ কল করুন" },
+    ur: { organization: "سائبر کرائم ہیلپ لائن 1799 (NCCIA)", purpose: "آن لائن ہراسانی، بلیک میلنگ اور دوسرے آن لائن جرائم کی شکایت کریں۔", contact: "1799 پر کال کریں" },
+  },
+  "pk-drf": {
+    en: { organization: "Cyber Harassment Helpline (Digital Rights Foundation)", purpose: "Free, private help with online harassment: legal advice, online safety help and someone to talk to.", contact: "0800-39393 (free, 9am–5pm) · helpdesk@digitalrightsfoundation.pk" },
+    bn: { organization: "সাইবার হয়রানি হেল্পলাইন (ডিজিটাল রাইটস ফাউন্ডেশন, পাকিস্তান)", purpose: "অনলাইন হয়রানিতে বিনা খরচে গোপন সাহায্য: আইনি পরামর্শ, অনলাইনে নিরাপদ থাকার সাহায্য আর কথা বলার মানুষ।", contact: "0800-39393 (বিনা খরচে, সকাল ৯টা–বিকেল ৫টা) · helpdesk@digitalrightsfoundation.pk" },
+    ur: { organization: "سائبر ہراسانی ہیلپ لائن (ڈیجیٹل رائٹس فاؤنڈیشن)", purpose: "آن لائن ہراسانی میں مفت اور نجی مدد: قانونی مشورہ، آن لائن حفاظت میں مدد اور بات کرنے کے لیے کوئی۔", contact: "0800-39393 (مفت، صبح 9 سے شام 5) · helpdesk@digitalrightsfoundation.pk" },
+  },
+  "pk-1043": {
+    en: { organization: "Punjab Women's Helpline 1043", purpose: "For women in Punjab facing harassment, violence or unfair treatment. Women answer the calls. Open 24 hours.", contact: "Call 1043 (free, 24 hours)" },
+    bn: { organization: "পাঞ্জাব নারী হেল্পলাইন ১০৪৩ (পাকিস্তান)", purpose: "পাঞ্জাবের নারীদের জন্য, হয়রানি, সহিংসতা বা অন্যায় আচরণে। নারীরাই কল ধরেন। ২৪ ঘণ্টা খোলা।", contact: "১০৪৩-এ কল করুন (বিনা খরচে, ২৪ ঘণ্টা)" },
+    ur: { organization: "پنجاب ویمن ہیلپ لائن 1043", purpose: "پنجاب کی عورتوں کے لیے، ہراسانی، تشدد یا ناانصافی میں۔ کال خواتین سنتی ہیں۔ 24 گھنٹے کھلی۔", contact: "1043 پر کال کریں (مفت، 24 گھنٹے)" },
+  },
 };

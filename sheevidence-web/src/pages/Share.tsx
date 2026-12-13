@@ -1,3 +1,6 @@
+import { ArrowLeft } from "lucide-react";
+import { useCalm } from "../lib/calm";
+import Icon from "../components/Icon";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import CopyLink from "../components/CopyLink";
@@ -7,6 +10,7 @@ import { useT } from "../lib/i18n";
 import type { EvidenceItem, Share as ShareT } from "../lib/types";
 
 export default function Share() {
+  useCalm(0.9);
   const { id = "" } = useParams();
   const { t } = useT();
   const [ev, setEv] = useState<EvidenceItem[]>([]);
@@ -55,7 +59,7 @@ export default function Share() {
 
   return (
     <div className="space-y-6">
-      <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline"><span className="flip-rtl">←</span> {t("back")}</Link>
+      <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline"><span className="flip-rtl"><Icon name="left" /></span> {t("back")}</Link>
       <h1 className="text-2xl font-bold">{t("trustedCircle")}</h1>
       <p className="text-sm text-slate-600">{t("shareIntro")}</p>
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}

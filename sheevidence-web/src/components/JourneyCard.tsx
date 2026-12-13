@@ -1,3 +1,5 @@
+import { Check } from "lucide-react";
+import Icon from "./Icon";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
@@ -44,7 +46,7 @@ export default function JourneyCard({ incidentId }: { incidentId: string }) {
       <ol className="flex flex-wrap gap-2 text-xs">
         {JOURNEY_STAGES.map((s) => (
           <li key={s} className={`rounded-full px-3 py-1 ${done.has(s) ? "bg-violet-700 text-white" : "bg-slate-100 text-slate-600"}`}>
-            {done.has(s) ? "✓ " : ""}{t(`stage_${s}` as Key)}
+            {done.has(s) ? <Icon name="check" /> : null}{t(`stage_${s}` as Key)}
           </li>
         ))}
       </ol>

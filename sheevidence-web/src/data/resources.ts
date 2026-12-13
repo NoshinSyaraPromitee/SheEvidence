@@ -2,7 +2,7 @@ import type { Resource } from "../lib/types";
 
 // Bangladesh entries checked on 2026-12-12 against the linked sources.
 // Re-check each number before the demo; replace news sources with official pages where possible.
-// Pakistan entries: Alisba adds these after verification (same shape).
+// Pakistan entries checked on 2026-12-13 against the linked sources.
 export const MOCK_RESOURCES: Resource[] = [
   {
     id: "bd-999",
@@ -60,5 +60,60 @@ export const MOCK_RESOURCES: Resource[] = [
     url: null,
     source_url: "https://www.banglanews24.com/english/national/news/bd/169237.details",
     verified_at: "2026-12-12",
+  },
+  {
+    id: "pk-15",
+    country: "PK",
+    category: "emergency",
+    organization: "Police Emergency 15",
+    purpose: "Immediate danger. Since October 2026, cybercrime complaints made on 15 are also passed to the NCCIA.",
+    contact: "Call 15",
+    url: null,
+    source_url: "https://arynews.tv/cc-connected-to-nccia-for-fast-cybercrime-action",
+    verified_at: "2026-12-13",
+  },
+  {
+    id: "pk-1099",
+    country: "PK",
+    category: "legal_aid",
+    organization: "Ministry of Human Rights Helpline 1099",
+    purpose: "Free legal advice, help and referral for human rights violations, including violence against women.",
+    contact: "Call 1099 (toll-free) · WhatsApp 0333-9085709",
+    url: "https://mohr.gov.pk",
+    source_url: "https://mohr.gov.pk/Detail/YWRiYjU0NzktMGE2Zi00NDYyLTljNzktMTA2N2M2MjBlZWZl",
+    verified_at: "2026-12-13",
+  },
+  {
+    id: "pk-1799",
+    country: "PK",
+    category: "cybercrime",
+    organization: "National Cyber Crime Investigation Agency (NCCIA) helpline",
+    purpose: "Report online harassment, blackmail and other cybercrime. NCCIA replaced the FIA Cybercrime Wing in 2025.",
+    contact: "Call 1799",
+    url: null,
+    source_url: "https://pid.gov.pk/site/press_detail/29307",
+    verified_at: "2026-12-13",
+  },
+  {
+    id: "pk-drf",
+    country: "PK",
+    category: "support",
+    organization: "Digital Rights Foundation Cyber Harassment Helpline",
+    purpose: "Free, private help for online harassment: legal advice, digital security support and counselling.",
+    contact: "0800-39393 (toll-free, 9am–5pm) · helpdesk@digitalrightsfoundation.pk",
+    url: "https://digitalrightsfoundation.pk/cyber-harassment-helpline/",
+    source_url: "https://digitalrightsfoundation.pk/cyber-harassment-helpline/",
+    verified_at: "2026-12-13",
+  },
+  {
+    id: "pk-1043",
+    country: "PK",
+    category: "support",
+    organization: "Punjab Women's Helpline 1043 (Punjab Commission on the Status of Women)",
+    purpose: "For women in Punjab facing harassment, violence or discrimination. All-women call agents and legal advisors, 24/7.",
+    contact: "Call 1043 (toll-free, 24/7)",
+    url: "https://pcsw.punjab.gov.pk/node/61",
+    source_url: "https://pcsw.punjab.gov.pk/node/61",
+    verified_at: "2026-12-13",
   },
 ];

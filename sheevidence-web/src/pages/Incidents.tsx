@@ -1,3 +1,4 @@
+import { useCalm } from "../lib/calm";
 import Loading from "../components/Loading";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
@@ -27,6 +28,10 @@ export default function Incidents() {
     region_code: "" as Region | "",
     share_anonymized: false,
   });
+
+  // The form fills in -> the night sky starts to soften.
+  const filled = [form.title.trim(), form.occurred_at, form.narrative.trim(), form.accounts.trim() || form.region_code].filter(Boolean).length;
+  useCalm(showForm ? 0.05 + filled * 0.07 : 0);
 
   useEffect(() => {
     api.listIncidents().then(setItems).catch((e) => setErr(errorMessage(e)));

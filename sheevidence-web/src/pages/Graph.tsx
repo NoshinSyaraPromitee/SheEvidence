@@ -1,3 +1,6 @@
+import { ArrowLeft } from "lucide-react";
+import { useCalm } from "../lib/calm";
+import Icon from "../components/Icon";
 import Loading from "../components/Loading";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
@@ -58,6 +61,7 @@ function build(inc: Incident, ev: EvidenceItem[], art: Artifacts, wit: WitnessSt
 }
 
 export default function Graph() {
+  useCalm(0.85);
   const { id = "" } = useParams();
   const { t } = useT();
   const [data, setData] = useState<{ inc: Incident; ev: EvidenceItem[]; art: Artifacts; wit: WitnessStatement[] } | null>(null);
@@ -82,7 +86,7 @@ export default function Graph() {
 
   return (
     <div className="space-y-4">
-      <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline"><span className="flip-rtl">←</span> {t("back")}</Link>
+      <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline"><span className="flip-rtl"><Icon name="left" /></span> {t("back")}</Link>
       <h1 className="text-2xl font-bold">{t("graph")}</h1>
       <p className="text-sm text-slate-600">{t("graphIntro")}</p>
       <ul className="flex flex-wrap gap-3 text-xs">

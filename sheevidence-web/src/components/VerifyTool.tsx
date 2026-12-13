@@ -1,3 +1,5 @@
+import { Check, X } from "lucide-react";
+import Icon from "./Icon";
 import { useState } from "react";
 import { sha256File } from "../lib/hash";
 import { useT } from "../lib/i18n";
@@ -50,8 +52,8 @@ export default function VerifyTool({ known }: { known?: Known[] }) {
         <div className={`rounded-lg p-3 text-sm ${result.match ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900"}`}>
           <p className="font-semibold">
             {result.match
-              ? `✓ ${t("verifyMatch")} ${result.match.name} (${new Date(result.match.uploaded_at).toLocaleString()})`
-              : `✕ ${t("verifyNoMatch")}`}
+              ? <><Icon name="check" /> {`${t("verifyMatch")} ${result.match.name} (${new Date(result.match.uploaded_at).toLocaleString()})`}</>
+              : <><Icon name="x" /> {t("verifyNoMatch")}</>}
           </p>
           <p className="mt-1 font-mono text-xs break-all">SHA-256: {result.hash}</p>
         </div>

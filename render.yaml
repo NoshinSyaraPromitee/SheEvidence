@@ -1,0 +1,29 @@
+# Render Blueprint: New -> Blueprint -> pick this repo. Fill the secret values when Render asks.
+services:
+  - type: web
+    name: sheevidence-api
+    runtime: python
+    plan: free
+    # No rootDir: the API reads the help-number list from sheevidence-web, so it needs the whole repo.
+    buildCommand: pip install -r sheevidence-api/requirements.txt
+    startCommand: cd sheevidence-api && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.6-flash
+      - key: STORAGE_BUCKET
+        value: evidence
+      - key: FRONTEND_ORIGINS
+        sync: false

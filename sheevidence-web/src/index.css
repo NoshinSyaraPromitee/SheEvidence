@@ -69,6 +69,14 @@
   --color-yellow-900: #fff2a3;
 }
 
+/* Night defaults for the bits the calmer moods change (see "Calm" below). */
+:root {
+  --btn-grad: linear-gradient(135deg, #f7ff92 0%, #dcf648 45%, #ffcf45 100%);
+  --btn-glow: 220 246 72;
+  --h1-glow: rgb(232 251 87 / 0.25);
+  --card-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(205 239 66 / 0.04) inset;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   color-scheme: dark;
@@ -114,7 +122,7 @@ input:not([type="date"]), textarea { unicode-bidi: plaintext; }
 main { overflow-wrap: break-word; }
 
 h1, h2, h3 { letter-spacing: -0.01em; line-height: 1.25; }
-h1 { text-shadow: 0 0 22px rgb(232 251 87 / 0.25); }
+h1 { text-shadow: 0 0 22px var(--h1-glow); }
 html:lang(ur) h1, html:lang(ur) h2, html:lang(ur) h3 { line-height: 1.9; }
 :focus-visible { @apply outline-2 outline-offset-2 outline-violet-600; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--color-violet-600); }
@@ -122,23 +130,238 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-violet-6
 select option { background: #1e0f38; color: #f8f4ff; }
 input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) sepia(1) saturate(4) hue-rotate(20deg); }
 
+/* Icons (lucide-react) sit on the text line and take the text colour. */
+.ico { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.17em; flex-shrink: 0; }
+
 @utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
 /* Primary = the flame: yellow-green to gold, dark text, soft glow. */
 @utility btn-primary {
   @apply btn text-night;
-  background-image: linear-gradient(135deg, #f7ff92 0%, #dcf648 45%, #ffcf45 100%);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15) inset, 0 8px 26px -8px rgb(220 246 72 / 0.65);
-  &:hover:not(:disabled) { filter: brightness(1.06); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2) inset, 0 10px 32px -6px rgb(235 255 90 / 0.8); }
+  background-image: var(--btn-grad);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15) inset, 0 8px 26px -8px rgb(var(--btn-glow) / 0.65);
+  &:hover:not(:disabled) { filter: brightness(1.06); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2) inset, 0 10px 32px -6px rgb(var(--btn-glow) / 0.8); }
 }
 @utility btn-ghost { @apply btn border border-violet-300/60 bg-white text-violet-900 hover:border-violet-500 hover:bg-violet-50; }
 @utility btn-danger { @apply btn bg-rose-700 text-snow hover:bg-rose-800; }
 @utility card {
   @apply rounded-[22px] border border-slate-200 bg-white p-5 sm:p-6;
   backdrop-filter: blur(10px);
-  box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(205 239 66 / 0.04) inset;
+  box-shadow: var(--card-shadow);
 }
 @utility input { @apply w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-violet-600 focus:ring-4 focus:ring-violet-600/20 focus:outline-none; }
 @utility label { @apply mb-1 block text-sm font-semibold text-slate-700; }
+
+/* ---------- Calm: the app gets softer as she moves through a record ----------
+   Pages call useCalm(0..1) from lib/calm.ts. That sets --calm on <html> and data-mood:
+   night (start) -> dawn (deep sage glass, peach accents) -> day (pastel green and peach, light cards).
+   The colours below are registered so they glide from one mood to the next. */
+@property --color-white { syntax: "<color>"; inherits: true; initial-value: rgb(30 15 56 / 0.86); }
+@property --color-slate-50 { syntax: "<color>"; inherits: true; initial-value: #140a28; }
+@property --color-slate-100 { syntax: "<color>"; inherits: true; initial-value: #24133f; }
+@property --color-slate-200 { syntax: "<color>"; inherits: true; initial-value: #3a2360; }
+@property --color-slate-300 { syntax: "<color>"; inherits: true; initial-value: #563a86; }
+@property --color-slate-400 { syntax: "<color>"; inherits: true; initial-value: #9a86bf; }
+@property --color-slate-500 { syntax: "<color>"; inherits: true; initial-value: #bcaedb; }
+@property --color-slate-600 { syntax: "<color>"; inherits: true; initial-value: #cdc2e6; }
+@property --color-slate-700 { syntax: "<color>"; inherits: true; initial-value: #ddd5f0; }
+@property --color-slate-800 { syntax: "<color>"; inherits: true; initial-value: #ece7f8; }
+@property --color-slate-900 { syntax: "<color>"; inherits: true; initial-value: #f8f4ff; }
+@property --color-slate-950 { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --color-violet-50 { syntax: "<color>"; inherits: true; initial-value: #2a1650; }
+@property --color-violet-100 { syntax: "<color>"; inherits: true; initial-value: #351c64; }
+@property --color-violet-200 { syntax: "<color>"; inherits: true; initial-value: #4f3089; }
+@property --color-violet-300 { syntax: "<color>"; inherits: true; initial-value: #6f48b0; }
+@property --color-violet-400 { syntax: "<color>"; inherits: true; initial-value: #b8e23f; }
+@property --color-violet-500 { syntax: "<color>"; inherits: true; initial-value: #cdef42; }
+@property --color-violet-600 { syntax: "<color>"; inherits: true; initial-value: #dcf648; }
+@property --color-violet-700 { syntax: "<color>"; inherits: true; initial-value: #e8fb57; }
+@property --color-violet-800 { syntax: "<color>"; inherits: true; initial-value: #f4ff8f; }
+@property --color-violet-900 { syntax: "<color>"; inherits: true; initial-value: #f6f0b9; }
+@property --color-violet-950 { syntax: "<color>"; inherits: true; initial-value: #fffbe2; }
+@property --color-red-50 { syntax: "<color>"; inherits: true; initial-value: #3b0f27; }
+@property --color-red-100 { syntax: "<color>"; inherits: true; initial-value: #4b1532; }
+@property --color-red-200 { syntax: "<color>"; inherits: true; initial-value: #6d1f45; }
+@property --color-red-700 { syntax: "<color>"; inherits: true; initial-value: #ff93ac; }
+@property --color-red-800 { syntax: "<color>"; inherits: true; initial-value: #ffa8bc; }
+@property --color-red-900 { syntax: "<color>"; inherits: true; initial-value: #ffc6d3; }
+@property --color-amber-50 { syntax: "<color>"; inherits: true; initial-value: #3a2a0b; }
+@property --color-amber-100 { syntax: "<color>"; inherits: true; initial-value: #4a360e; }
+@property --color-amber-300 { syntax: "<color>"; inherits: true; initial-value: #a98322; }
+@property --color-amber-900 { syntax: "<color>"; inherits: true; initial-value: #ffe08c; }
+@property --color-emerald-50 { syntax: "<color>"; inherits: true; initial-value: #0e2e25; }
+@property --color-emerald-100 { syntax: "<color>"; inherits: true; initial-value: #133b2f; }
+@property --color-emerald-200 { syntax: "<color>"; inherits: true; initial-value: #1e5a46; }
+@property --color-emerald-700 { syntax: "<color>"; inherits: true; initial-value: #74e8bb; }
+@property --color-emerald-800 { syntax: "<color>"; inherits: true; initial-value: #8cf0c8; }
+@property --color-emerald-900 { syntax: "<color>"; inherits: true; initial-value: #aef5d6; }
+@property --color-sky-50 { syntax: "<color>"; inherits: true; initial-value: #10244a; }
+@property --color-sky-100 { syntax: "<color>"; inherits: true; initial-value: #152d58; }
+@property --color-sky-200 { syntax: "<color>"; inherits: true; initial-value: #21467a; }
+@property --color-sky-900 { syntax: "<color>"; inherits: true; initial-value: #aed9ff; }
+@property --color-sky-950 { syntax: "<color>"; inherits: true; initial-value: #d4ecff; }
+@property --color-yellow-50 { syntax: "<color>"; inherits: true; initial-value: #3a300a; }
+@property --color-yellow-200 { syntax: "<color>"; inherits: true; initial-value: #5d4c0c; }
+@property --color-yellow-300 { syntax: "<color>"; inherits: true; initial-value: #c9a92a; }
+@property --color-yellow-900 { syntax: "<color>"; inherits: true; initial-value: #fff2a3; }
+
+:root { --calm: 0; }
+html {
+  transition:
+    --color-white 1.4s ease,
+    --color-slate-50 1.4s ease,
+    --color-slate-100 1.4s ease,
+    --color-slate-200 1.4s ease,
+    --color-slate-300 1.4s ease,
+    --color-slate-400 1.4s ease,
+    --color-slate-500 1.4s ease,
+    --color-slate-600 1.4s ease,
+    --color-slate-700 1.4s ease,
+    --color-slate-800 1.4s ease,
+    --color-slate-900 1.4s ease,
+    --color-slate-950 1.4s ease,
+    --color-violet-50 1.4s ease,
+    --color-violet-100 1.4s ease,
+    --color-violet-200 1.4s ease,
+    --color-violet-300 1.4s ease,
+    --color-violet-400 1.4s ease,
+    --color-violet-500 1.4s ease,
+    --color-violet-600 1.4s ease,
+    --color-violet-700 1.4s ease,
+    --color-violet-800 1.4s ease,
+    --color-violet-900 1.4s ease,
+    --color-violet-950 1.4s ease,
+    --color-red-50 1.4s ease,
+    --color-red-100 1.4s ease,
+    --color-red-200 1.4s ease,
+    --color-red-700 1.4s ease,
+    --color-red-800 1.4s ease,
+    --color-red-900 1.4s ease,
+    --color-amber-50 1.4s ease,
+    --color-amber-100 1.4s ease,
+    --color-amber-300 1.4s ease,
+    --color-amber-900 1.4s ease,
+    --color-emerald-50 1.4s ease,
+    --color-emerald-100 1.4s ease,
+    --color-emerald-200 1.4s ease,
+    --color-emerald-700 1.4s ease,
+    --color-emerald-800 1.4s ease,
+    --color-emerald-900 1.4s ease,
+    --color-sky-50 1.4s ease,
+    --color-sky-100 1.4s ease,
+    --color-sky-200 1.4s ease,
+    --color-sky-900 1.4s ease,
+    --color-sky-950 1.4s ease,
+    --color-yellow-50 1.4s ease,
+    --color-yellow-200 1.4s ease,
+    --color-yellow-300 1.4s ease,
+    --color-yellow-900 1.4s ease;
+}
+
+@media screen {
+  html[data-mood="dawn"] {
+    --color-white: rgb(16 40 37 / 0.84);
+    --color-slate-50: #0e2422;
+    --color-slate-100: #15322e;
+    --color-slate-200: #22483f;
+    --color-slate-300: #376454;
+    --color-slate-400: #8db3a2;
+    --color-slate-500: #b1cfc0;
+    --color-slate-600: #c5dccf;
+    --color-slate-700: #d7e8dd;
+    --color-slate-800: #e7f2ea;
+    --color-slate-900: #f4faf4;
+    --color-slate-950: #ffffff;
+    --color-violet-50: #1c3a33;
+    --color-violet-100: #22453a;
+    --color-violet-200: #326050;
+    --color-violet-300: #4b8069;
+    --color-violet-400: #f0b48a;
+    --color-violet-500: #f4c29c;
+    --color-violet-600: #f7ceac;
+    --color-violet-700: #f9d8bb;
+    --color-violet-800: #fbe2cb;
+    --color-violet-900: #fdeadb;
+    --color-violet-950: #fff6ee;
+    --btn-grad: linear-gradient(135deg, #ffe3c8 0%, #f6c39b 50%, #b9e3c6 100%);
+    --btn-glow: 246 195 155;
+    --h1-glow: rgb(249 216 187 / 0.22);
+  }
+  html[data-mood="day"] {
+    --color-white: rgb(255 255 255 / 0.74);
+    --color-slate-50: #f4faf5;
+    --color-slate-100: #e6f2e9;
+    --color-slate-200: #d2e5d7;
+    --color-slate-300: #b6d1bd;
+    --color-slate-400: #7b9886;
+    --color-slate-500: #55705f;
+    --color-slate-600: #435a4c;
+    --color-slate-700: #32463a;
+    --color-slate-800: #23342a;
+    --color-slate-900: #16241c;
+    --color-slate-950: #0c1711;
+    --color-violet-50: #fff0e2;
+    --color-violet-100: #ffe5cf;
+    --color-violet-200: #fbd1b0;
+    --color-violet-300: #eeb187;
+    --color-violet-400: #6aa886;
+    --color-violet-500: #4f9872;
+    --color-violet-600: #3b8862;
+    --color-violet-700: #2e7352;
+    --color-violet-800: #245e43;
+    --color-violet-900: #1c4c36;
+    --color-violet-950: #123224;
+    --color-red-50: #fdf0ef;
+    --color-red-100: #fbe0de;
+    --color-red-200: #f5c4c0;
+    --color-red-700: #b42318;
+    --color-red-800: #912018;
+    --color-red-900: #7a1b14;
+    --color-amber-50: #fff7e6;
+    --color-amber-100: #fdeccb;
+    --color-amber-300: #efc46a;
+    --color-amber-900: #6b3d0c;
+    --color-emerald-50: #ecf8f1;
+    --color-emerald-100: #d5f0e1;
+    --color-emerald-200: #aedfc4;
+    --color-emerald-700: #1f7a52;
+    --color-emerald-800: #196444;
+    --color-emerald-900: #134f36;
+    --color-sky-50: #eef7fc;
+    --color-sky-100: #dcf0fa;
+    --color-sky-200: #b8e1f4;
+    --color-sky-900: #164e6b;
+    --color-sky-950: #0d3449;
+    --color-yellow-50: #fffbe8;
+    --color-yellow-200: #fbeaa0;
+    --color-yellow-300: #f3d55c;
+    --color-yellow-900: #6b4410;
+    --btn-grad: linear-gradient(135deg, #cdeed8 0%, #ffd9b8 100%);
+    --btn-glow: 236 170 120;
+    --h1-glow: transparent;
+    --card-shadow: 0 18px 40px -26px rgb(60 90 70 / 0.35);
+    color-scheme: light;
+  }
+  html[data-mood="day"] select option { background: #ffffff; color: #16241c; }
+  html[data-mood="day"] input[type="date"]::-webkit-calendar-picker-indicator { filter: none; }
+}
+
+/* The sky: dawn and day layers fade in on top of the night as --calm rises; the stars fade out. */
+.sky-layer { position: absolute; inset: 0; transition: opacity 1.6s ease; }
+.sky-dawn {
+  opacity: clamp(0, calc(var(--calm) * 2.2), 1);
+  background:
+    radial-gradient(ellipse 90% 50% at 50% 110%, rgb(246 178 130 / 0.55), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 20% 0%, rgb(120 190 160 / 0.18), transparent 70%),
+    linear-gradient(180deg, #0b1b22 0%, #163a3a 40%, #2f5f55 75%, #7b8c6c 100%);
+}
+.sky-day {
+  opacity: clamp(0, calc((var(--calm) - 0.55) * 3), 1);
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 105%, rgb(255 205 165 / 0.75), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 85% 5%, rgb(196 236 206 / 0.8), transparent 70%),
+    linear-gradient(180deg, #e2f3e7 0%, #edf6e8 45%, #fbead8 85%, #ffdfc4 100%);
+}
+.starfield { opacity: clamp(0, calc(1 - var(--calm) * 1.25), 1); transition: opacity 1.6s ease; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

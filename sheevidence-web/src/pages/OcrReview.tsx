@@ -1,3 +1,6 @@
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { useCalm } from "../lib/calm";
+import Icon from "../components/Icon";
 import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
@@ -95,7 +98,7 @@ function OcrCard({ ev, art, focusQuote }: { ev: EvidenceItem; art: OcrArtifact; 
           />
           <p className="text-xs text-slate-500">{art.model_version}</p>
           <button className="btn-primary" onClick={approve} disabled={saving || status === "approved"}>
-            {status === "approved" ? `✓ ${t("approved")}` : t("approve")}
+            {status === "approved" ? <><Icon name="check" /> {t("approved")}</> : t("approve")}
           </button>
         </div>
       </div>
@@ -110,6 +113,7 @@ function OcrCard({ ev, art, focusQuote }: { ev: EvidenceItem; art: OcrArtifact; 
 }
 
 export default function OcrReview() {
+  useCalm(0.62);
   const { id = "" } = useParams();
   const [params] = useSearchParams();
   const focusEv = params.get("ev");
@@ -131,8 +135,8 @@ export default function OcrReview() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline"><span className="flip-rtl">←</span> {t("back")}</Link>
-        <Link to={`/incidents/${id}/timeline`} className="btn-primary">{t("timeline")} <span className="flip-rtl">→</span></Link>
+        <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline"><span className="flip-rtl"><Icon name="left" /></span> {t("back")}</Link>
+        <Link to={`/incidents/${id}/timeline`} className="btn-primary">{t("timeline")} <span className="flip-rtl"><Icon name="right" /></span></Link>
       </div>
       <h1 className="text-2xl font-bold">{t("ocrReview")}</h1>
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}

@@ -1,3 +1,6 @@
+import { ArrowLeft, ArrowRight, Check, TriangleAlert } from "lucide-react";
+import { useCalm } from "../lib/calm";
+import Icon from "../components/Icon";
 import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
@@ -19,6 +22,8 @@ export default function Timeline() {
   const [err, setErr] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const kept = events.filter((e) => e.review_status !== "removed");
+  useCalm(0.66 + 0.16 * (kept.length ? kept.filter((e) => e.review_status === "approved").length / kept.length : 0));
 
   useEffect(() => {
     Promise.all([api.getArtifacts(id), api.listEvidence(id)])
@@ -58,8 +63,8 @@ export default function Timeline() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link to={`/incidents/${id}/ocr`} className="text-sm text-violet-700 underline"><span className="flip-rtl">←</span> {t("ocrReview")}</Link>
-        <Link to={`/incidents/${id}/report`} className="btn-primary">{t("report")} <span className="flip-rtl">→</span></Link>
+        <Link to={`/incidents/${id}/ocr`} className="text-sm text-violet-700 underline"><span className="flip-rtl"><Icon name="left" /></span> {t("ocrReview")}</Link>
+        <Link to={`/incidents/${id}/report`} className="btn-primary">{t("report")} <span className="flip-rtl"><Icon name="right" /></span></Link>
       </div>
       <h1 className="text-2xl font-bold">{t("timeline")}</h1>
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
@@ -68,7 +73,7 @@ export default function Timeline() {
 
       {tl && tl.rejected_count > 0 && (
         <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          ⚠ {tl.rejected_count} {t("rejectedEvents")}
+          <Icon name="warn" /> {tl.rejected_count} {t("rejectedEvents")}
         </p>
       )}
 
@@ -156,12 +161,12 @@ export default function Timeline() {
               }} />
             <p className="text-xs text-slate-500">{t("summaryHint")}</p>
             <button className="btn-ghost" onClick={() => setSummaryStatus("approved")} disabled={summaryStatus === "approved"}>
-              {summaryStatus === "approved" ? `✓ ${t("approved")}` : t("approve")}
+              {summaryStatus === "approved" ? <><Icon name="check" /> {t("approved")}</> : t("approve")}
             </button>
           </section>
 
           <div className="sticky bottom-20 flex items-center justify-end gap-3 sm:bottom-4">
-            {savedAt && <span className="text-sm text-emerald-700">✓ {t("saved")} {savedAt}</span>}
+            {savedAt && <span className="text-sm text-emerald-700"><Icon name="check" /> {t("saved")} {savedAt}</span>}
             <button className="btn-primary shadow-lg" onClick={save} disabled={saving}>
               {saving ? t("saving") : t("saveChanges")}
             </button>

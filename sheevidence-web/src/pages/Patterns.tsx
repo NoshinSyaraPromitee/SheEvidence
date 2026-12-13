@@ -1,3 +1,5 @@
+import { Sparkles } from "lucide-react";
+import Icon from "../components/Icon";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { api } from "../lib/api";
@@ -34,7 +36,7 @@ export default function Patterns() {
       <h1 className="text-2xl font-bold">{t("patterns")}</h1>
       <p className="text-sm text-slate-600">{t("patternsIntro")}</p>
       <button className="btn-primary" onClick={run} disabled={busy || incidents.length < 2}>
-        {busy ? t("loading") : `✦ ${t("findPatterns")}`}
+        {busy ? t("loading") : <><Icon name="spark" /> {t("findPatterns")}</>}
       </button>
       {incidents.length < 2 && <p className="text-sm text-slate-500">{t("patternsNeedTwo")}</p>}
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
@@ -52,7 +54,6 @@ export default function Patterns() {
           </li>
         ))}
       </ul>
-      <p className="text-xs text-slate-500">{t("patternsDisclaimer")}</p>
     </div>
   );
 }

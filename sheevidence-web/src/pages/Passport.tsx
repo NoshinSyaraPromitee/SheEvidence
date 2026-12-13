@@ -1,3 +1,6 @@
+import { ArrowLeft, Download } from "lucide-react";
+import { useCalm } from "../lib/calm";
+import Icon from "../components/Icon";
 import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
@@ -10,6 +13,7 @@ import { useT, type Key } from "../lib/i18n";
 import type { CustodyEvent, EvidenceItem } from "../lib/types";
 
 export default function Passport() {
+  useCalm(0.9);
   const { id = "" } = useParams();
   const { t } = useT();
   const [ev, setEv] = useState<EvidenceItem[] | null>(null);
@@ -48,8 +52,8 @@ export default function Passport() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline"><span className="flip-rtl">←</span> {t("back")}</Link>
-        <button className="btn-primary" onClick={downloadManifest} disabled={ev.length === 0}>⬇ {t("downloadManifest")}</button>
+        <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline"><span className="flip-rtl"><Icon name="left" /></span> {t("back")}</Link>
+        <button className="btn-primary" onClick={downloadManifest} disabled={ev.length === 0}><Icon name="download" /> {t("downloadManifest")}</button>
       </div>
       <h1 className="text-2xl font-bold">{t("passport")}</h1>
       <p className="text-sm text-slate-600">{t("passportIntro")}</p>

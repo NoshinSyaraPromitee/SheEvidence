@@ -1,3 +1,5 @@
+import { Check, Sparkles, X } from "lucide-react";
+import Icon from "./Icon";
 import { useT } from "../lib/i18n";
 import type { DatePrecision, ReviewStatus } from "../lib/types";
 
@@ -5,11 +7,11 @@ export function AiBadge({ status }: { status: ReviewStatus }) {
   const { t } = useT();
   return status === "approved" ? (
     <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
-      ✓ {t("reviewed")}
+      <Icon name="check" /> {t("reviewed")}
     </span>
   ) : (
     <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900">
-      ✦ {t("aiGenerated")}
+      <Icon name="spark" /> {t("aiGenerated")}
     </span>
   );
 }
@@ -39,7 +41,7 @@ export function HashMatch({ client, server }: { client: string; server: string |
         ok ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"
       }`}
     >
-      {ok ? `✓ ${t("hashMatch")}` : `✕ ${t("hashMismatch")}`}
+      {ok ? <><Icon name="check" /> {t("hashMatch")}</> : <><Icon name="x" /> {t("hashMismatch")}</>}
     </span>
   );
 }

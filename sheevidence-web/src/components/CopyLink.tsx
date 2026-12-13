@@ -1,3 +1,5 @@
+import { Check } from "lucide-react";
+import Icon from "./Icon";
 import { useState } from "react";
 import { useT } from "../lib/i18n";
 
@@ -15,7 +17,7 @@ export default function CopyLink({ path }: { path: string }) {
           setCopied(true);
         }}
       >
-        {copied ? `✓ ${t("copied")}` : t("copy")}
+        {copied ? <><Icon name="check" /> {t("copied")}</> : t("copy")}
       </button>
     </div>
   );

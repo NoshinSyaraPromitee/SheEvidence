@@ -1,3 +1,5 @@
+import { ExternalLink } from "lucide-react";
+import Icon from "../components/Icon";
 import { RESOURCE_TEXT } from "../data/resourceText";
 import { AnimationCredit } from "../components/Loading";
 import Loading from "../components/Loading";
@@ -23,7 +25,6 @@ export default function Resources() {
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">{t("resources")}</h1>
       <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900">{t("notEmergency")}</p>
-      <p className="text-sm text-slate-600">{t("resourcesIntro")}</p>
 
       <div role="tablist" className="flex gap-2">
         {(["BD", "PK"] as Country[]).map((c) => (
@@ -55,7 +56,7 @@ export default function Resources() {
             <p className="flex flex-wrap gap-x-3 text-xs text-slate-500">
               <span>{t("verified")}: {r.verified_at}</span>
               <a href={r.source_url} target="_blank" rel="noopener noreferrer" className="underline">
-                {t("sourceLink")} ↗
+                {t("sourceLink")} <Icon name="external" />
               </a>
             </p>
           </li>

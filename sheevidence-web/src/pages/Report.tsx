@@ -1,3 +1,6 @@
+import { ArrowLeft, Download } from "lucide-react";
+import { useCalm } from "../lib/calm";
+import Icon from "../components/Icon";
 import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
@@ -9,6 +12,7 @@ import { useT } from "../lib/i18n";
 import type { Artifacts, Country, EvidenceItem, Incident } from "../lib/types";
 
 export default function Report() {
+  useCalm(1);
   const { id = "" } = useParams();
   const { t } = useT();
   const [inc, setInc] = useState<Incident | null>(null);
@@ -61,7 +65,7 @@ export default function Report() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3 print:hidden">
-        <Link to={`/incidents/${id}/timeline`} className="text-sm text-violet-700 underline"><span className="flip-rtl">←</span> {t("timeline")}</Link>
+        <Link to={`/incidents/${id}/timeline`} className="text-sm text-violet-700 underline"><span className="flip-rtl"><Icon name="left" /></span> {t("timeline")}</Link>
         <label className="ms-auto flex items-center gap-2 text-sm">
           {t("jurisdiction")}
           <select className="input w-auto" value={country} onChange={(e) => setCountry(e.target.value as Country)}>
@@ -69,7 +73,7 @@ export default function Report() {
             <option value="PK">Pakistan</option>
           </select>
         </label>
-        <button className="btn-primary" onClick={exportPdf} disabled={busy}>⬇ {t("exportPdf")}</button>
+        <button className="btn-primary" onClick={exportPdf} disabled={busy}><Icon name="download" /> {t("exportPdf")}</button>
       </div>
       <p className="text-sm text-slate-600 print:hidden">{t("onlyApproved")}</p>
       <GapPanel incident={inc} onUpdated={setInc} />
