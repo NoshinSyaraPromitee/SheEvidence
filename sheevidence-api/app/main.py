@@ -1,41 +1,148 @@
-"""SheEvidence API (FastAPI). Every /api route except /api/public/* needs a Supabase sign-in.
-Every {id} is owner-checked; "missing" and "not yours" give the same 404."""
+"""SheEvidence API (FastAPI).
+
+Security rules that every route follows:
+- Every /api route except /api/public/* and /api/health needs a Supabase sign-in.
+- Every query filters by the signed-in user's id. "Missing" and "not yours" give the same 404.
+- Every query uses parameters (never string-built SQL), so input cannot change a query.
+- Text input is cleaned (control and direction-override characters removed, lengths capped).
+- Requests are rate limited per IP and per user; logs never contain request bodies."""
 import hashlib
+import logging
 import secrets
 import time
 import uuid
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
-from pydantic import BaseModel, Field
+from fastapi.responses import JSONResponse, Response
+from pydantic import AfterValidator, BaseModel, Field
 
 from . import ai, storage
 from .analysis import build_manifest, detect_gaps, explain_scam, find_patterns, sniff_mime
 from .auth import current_user
-from .config import ALLOWED_MIME, COMMUNITY_THRESHOLD, FRONTEND_ORIGINS, MAX_FILE_BYTES, SIGNED_URL_SECONDS
+from .config import ALLOWED_MIME, APP_VERSION, COMMUNITY_THRESHOLD, ENABLE_DOCS, FRONTEND_ORIGINS, MAX_FILE_BYTES, SIGNED_URL_SECONDS
 from .db import Jsonb, all_rows, close_pool, one, open_pool, run, transaction
 from .report import build_pdf
 from .resources import RESOURCES
+from .security import (
+    SECURITY_HEADERS,
+    alert,
+    clean_filename,
+    clean_label,
+    clean_text,
+    client_ip,
+    enforce,
+    event,
+    new_request_id,
+    user_tag,
+)
+
+# Cleaned input types: free text keeps its words; labels are one short line with no angle brackets.
+Text = Annotated[str, AfterValidator(clean_text)]
+Label = Annotated[str, AfterValidator(clean_label)]
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    open_pool()
+    try:
+        open_pool()
+    except Exception as e:
+        alert("database_down", f"API could not connect to the database at start: {type(e).__name__}")
+        raise
+    event(logging.INFO, "api started", version=APP_VERSION, ai=ai.MODEL_NAME)
     yield
     close_pool()
 
 
-app = FastAPI(title="SheEvidence API", lifespan=lifespan)
+app = FastAPI(
+    title="SheEvidence API",
+    lifespan=lifespan,
+    # Hidden in production: no public docs or schema describing the API.
+    docs_url="/api/docs" if ENABLE_DOCS else None,
+    redoc_url=None,
+    openapi_url="/api/openapi.json" if ENABLE_DOCS else None,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=FRONTEND_ORIGINS,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type", "X-Client-SHA256"],
+    max_age=600,
 )
+
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    """Runs around every request: size limit, per-IP rate limit, logging, safe headers, crash handling."""
+    rid = new_request_id()
+    start = time.perf_counter()
+    ip = client_ip(request)
+    try:
+        size = int(request.headers.get("content-length") or 0)
+    except ValueError:
+        size = 0
+    is_form = request.headers.get("content-type", "").startswith("multipart/form-data")
+    if size > (110 * 1024 * 1024 if is_form else 1024 * 1024):
+        response = JSONResponse({"detail": "This is too big to send."}, status_code=413)
+    elif request.url.path != "/api/health" and (wait := _ip_limited(ip)):
+        response = JSONResponse({"detail": "Too many tries. Please wait a minute."}, status_code=429, headers={"Retry-After": str(wait)})
+    else:
+        try:
+            response = await call_next(request)
+        except Exception as e:  # anything unexpected: log it, alert, and give a plain message
+            event(logging.ERROR, "unhandled error", request_id=rid, path=_route(request), error=type(e).__name__, exc_info=True)
+            alert("server_error", f"{type(e).__name__} on {request.method} {_route(request)} (request {rid})")
+            response = JSONResponse({"detail": "Something went wrong on our side.", "request_id": rid}, status_code=500)
+    for k, v in SECURITY_HEADERS.items():
+        response.headers.setdefault(k, v)
+    response.headers["X-Request-ID"] = rid
+    ms = round((time.perf_counter() - start) * 1000)
+    if request.url.path != "/api/health":
+        event(
+            logging.WARNING if response.status_code >= 500 else logging.INFO,
+            "request",
+            request_id=rid,
+            method=request.method,
+            path=_route(request),
+            status=response.status_code,
+            ms=ms,
+            user=user_tag(getattr(request.state, "uid", None)),
+        )
+    if ms > 20_000:
+        event(logging.WARNING, "slow request", path=_route(request), ms=ms)
+    return response
+
+
+def _ip_limited(ip: str) -> int:
+    from .security import limiter
+
+    return limiter.check(f"ip:{ip}", 300, 60)
+
+
+def _route(request: Request) -> str:
+    """The route pattern (e.g. /api/public/shares/{token}), never the real path, so links and ids stay out of logs."""
+    r = request.scope.get("route")
+    return getattr(r, "path", None) or "unmatched"
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_input(_request: Request, exc: RequestValidationError):
+    fields = sorted({".".join(str(p) for p in e.get("loc", [])[1:]) for e in exc.errors()})
+    return JSONResponse({"detail": "Some information isn't right. Please check and try again.", "fields": fields[:10]}, status_code=422)
+
+
+def limited(bucket: str, limit: int, window: int = 600):
+    """A signed-in route with its own per-user limit (for slow or costly actions)."""
+
+    async def dep(user=Depends(current_user)):
+        enforce(f"{bucket}:{user['id']}", limit, window)
+        return user
+
+    return dep
 
 CATEGORIES = ["harassment", "threats", "digital_abuse", "fraud", "workplace", "other"]
 REGIONS = ["dhaka", "chattogram", "rajshahi", "khulna", "barishal", "sylhet", "rangpur", "mymensingh"]
@@ -91,30 +198,52 @@ async def read_upload(f: UploadFile) -> tuple[bytes, str]:
 # ---------------- health ----------------
 @app.get("/api/health")
 def health():
-    return {"ok": True, "ai": ai.MODEL_NAME, "storage": "local" if storage.LOCAL else "supabase"}
+    """Used by Render before sending traffic to a new deploy. Fails (503) if the database can't be reached."""
+    try:
+        one("select 1 as ok")
+    except Exception as e:
+        alert("database_down", f"Health check could not reach the database: {type(e).__name__}")
+        return JSONResponse({"ok": False}, status_code=503)
+    return {"ok": True, "version": APP_VERSION}
+
+
+# ---------------- browser crash reports (no personal data: kind, short message, route) ----------------
+class ClientErrorIn(BaseModel):
+    kind: Label = Field(max_length=40)
+    message: Label = Field(default="", max_length=300)
+    path: Label = Field(default="", max_length=120)
+
+
+@app.post("/api/client-errors", status_code=204)
+def client_error(body: ClientErrorIn, request: Request):
+    enforce(f"clienterr:{client_ip(request)}", 20, 600)
+    event(logging.WARNING, "browser error", kind=body.kind, message=body.message, page=body.path)
+    if body.kind == "crash":
+        alert("page_crash", f"A page crashed in the browser: {body.message} on {body.path}")
+    return Response(status_code=204)
 
 
 # ---------------- incidents ----------------
 class IncidentIn(BaseModel):
-    title: str = Field(default="", max_length=120)
-    category: str
-    narrative: str = Field(default="", max_length=20000)
+    title: Label = Field(default="", max_length=120)
+    category: str = Field(max_length=30)
+    narrative: Text = Field(default="", max_length=20000)
     occurred_at: date | None = None
-    date_precision: str = "unknown"
-    region_code: str | None = None
+    date_precision: str = Field(default="unknown", max_length=20)
+    region_code: str | None = Field(default=None, max_length=20)
     share_anonymized: bool = False
-    involved_accounts: list[str] = Field(default_factory=list, max_length=50)
+    involved_accounts: list[Label] = Field(default_factory=list, max_length=50)
 
 
 class IncidentPatch(BaseModel):
-    title: str | None = Field(default=None, max_length=120)
-    category: str | None = None
-    narrative: str | None = Field(default=None, max_length=20000)
+    title: Label | None = Field(default=None, max_length=120)
+    category: str | None = Field(default=None, max_length=30)
+    narrative: Text | None = Field(default=None, max_length=20000)
     occurred_at: date | None = None
-    date_precision: str | None = None
-    region_code: str | None = None
+    date_precision: str | None = Field(default=None, max_length=20)
+    region_code: str | None = Field(default=None, max_length=20)
     share_anonymized: bool | None = None
-    involved_accounts: list[str] | None = None
+    involved_accounts: list[Label] | None = Field(default=None, max_length=50)
 
 
 def check_incident_fields(d: dict) -> None:
@@ -134,7 +263,7 @@ def list_incidents(user=Depends(current_user)):
 
 
 @app.post("/api/incidents")
-def create_incident(body: IncidentIn, user=Depends(current_user)):
+def create_incident(body: IncidentIn, user=Depends(limited("create", 30))):
     d = body.model_dump()
     check_incident_fields(d)
     return one(
@@ -165,16 +294,16 @@ def update_incident(incident_id: str, body: IncidentPatch, user=Depends(current_
 
 
 @app.delete("/api/incidents/{incident_id}")
-def delete_incident(incident_id: str, user=Depends(current_user)):
+def delete_incident(incident_id: str, user=Depends(limited("delete", 20))):
     inc = owned(incident_id, user)
     keys = [r["object_key"] for r in all_rows("select object_key from evidence_items where incident_id = %s", (inc["id"],))]
     keys += [r["object_key"] for r in all_rows("select object_key from witness_files where incident_id = %s", (inc["id"],))]
     keys += [r["object_key"] for r in all_rows("select object_key from report_exports where incident_id = %s", (inc["id"],))]
-    run("delete from incidents where id = %s", (inc["id"],))  # cascades to everything linked
+    run("delete from incidents where id = %s and owner_user_id = %s", (inc["id"], user["id"]))  # cascades to everything linked
     try:
         storage.remove(keys)
-    except Exception:
-        pass
+    except Exception as e:
+        alert("storage_error", f"Files of a deleted record could not be removed: {type(e).__name__}")
     return {"deleted": True}
 
 
@@ -193,13 +322,15 @@ def list_evidence(incident_id: str, user=Depends(current_user)):
 async def upload_evidence(
     incident_id: str,
     file: UploadFile = File(...),
-    x_client_sha256: str = Header(default=""),
-    user=Depends(current_user),
+    x_client_sha256: str = Header(default="", max_length=64),
+    user=Depends(limited("upload", 40)),
 ):
     inc = owned(incident_id, user)
     data, mime = await read_upload(file)
     server_hash = hashlib.sha256(data).hexdigest()
     client_hash = (x_client_sha256 or "").strip().lower()
+    if client_hash and not all(c in "0123456789abcdef" for c in client_hash):
+        raise HTTPException(422, "Some information isn't right. Please check and try again.")
     dup = one("select * from evidence_items where incident_id = %s and sha256 = %s", (inc["id"], server_hash))
     if dup:
         return evidence_out(dup)  # same file again: return the first copy
@@ -209,7 +340,7 @@ async def upload_evidence(
     # Re-read what was stored and hash it again, so the check covers the stored bytes.
     stored_hash = hashlib.sha256(storage.get(key)).hexdigest()
     match = stored_hash == client_hash
-    name = (file.filename or "file")[:200]
+    name = clean_filename(file.filename)
     with transaction() as conn:
         row = conn.execute(
             """insert into evidence_items (id, incident_id, owner_user_id, object_key, original_filename, mime, size_bytes, sha256, sha256_client, sha256_match)
@@ -224,24 +355,24 @@ async def upload_evidence(
 @app.get("/api/evidence/{evidence_id}/url")
 def evidence_url(evidence_id: str, user=Depends(current_user)):
     ev = one("select * from evidence_items where id = %s and owner_user_id = %s", (uid(evidence_id), user["id"]))
-    if not ev:
+    if not ev or not ev["object_key"].startswith(f"{user['id']}/"):
         raise HTTPException(404, "Evidence not found")
     return {"signed_url": storage.signed_url(ev["object_key"], SIGNED_URL_SECONDS)}
 
 
 # ---------------- consent ----------------
 class ConsentIn(BaseModel):
-    purpose: str
-    version: str
+    purpose: Label = Field(max_length=50)
+    version: Label = Field(max_length=50)
 
 
 @app.get("/api/consent")
-def get_consent(purpose: str, user=Depends(current_user)):
+def get_consent(purpose: Annotated[str, Field(max_length=50)], user=Depends(current_user)):
     return {"granted": bool(one("select 1 from consent_records where user_id = %s and purpose = %s", (user["id"], purpose)))}
 
 
 @app.post("/api/consent")
-def post_consent(body: ConsentIn, user=Depends(current_user)):
+def post_consent(body: ConsentIn, user=Depends(limited("consent", 20))):
     run("insert into consent_records (user_id, purpose, version) values (%s, %s, %s)", (user["id"], body.purpose[:50], body.version[:50]))
     return {"granted": True}
 
@@ -277,7 +408,7 @@ def timeline_out(a: dict) -> dict:
 
 
 class OcrIn(BaseModel):
-    evidence_id: str
+    evidence_id: str = Field(max_length=64)
 
 
 def run_ocr(artifact_id: str, incident_id, evidence_id, key: str, mime: str) -> None:
@@ -285,12 +416,17 @@ def run_ocr(artifact_id: str, incident_id, evidence_id, key: str, mime: str) -> 
         text = ai.ocr(storage.get(key), mime)
         run("update ai_artifacts set status = 'done', text = %s, updated_at = now() where id = %s", (text, artifact_id))
         custody(None, incident_id, [evidence_id], "ocr_extracted", ai.MODEL_NAME)
-    except Exception as e:  # keep the reason for the user, then fail the job
-        run("update ai_artifacts set status = 'failed', error = %s, updated_at = now() where id = %s", (str(e)[:500], artifact_id))
+    except Exception as e:  # keep a plain reason for the user, then fail the job
+        event(logging.ERROR, "ocr failed", error=type(e).__name__, detail=str(e)[:300])
+        alert("ai_ocr_failed", f"Reading a file failed: {type(e).__name__}: {str(e)[:200]}")
+        run(
+            "update ai_artifacts set status = 'failed', error = %s, updated_at = now() where id = %s",
+            ("The text could not be read. Please try again.", artifact_id),
+        )
 
 
 @app.post("/api/incidents/{incident_id}/ocr")
-def start_ocr(incident_id: str, body: OcrIn, tasks: BackgroundTasks, user=Depends(current_user)):
+def start_ocr(incident_id: str, body: OcrIn, tasks: BackgroundTasks, user=Depends(limited("ocr", 60))):
     inc = owned(incident_id, user)
     ev = one("select * from evidence_items where id = %s and incident_id = %s", (uid(body.evidence_id), inc["id"]))
     if not ev:
@@ -313,7 +449,7 @@ def list_ocr(incident_id: str, user=Depends(current_user)):
 
 
 @app.post("/api/incidents/{incident_id}/timeline")
-def make_timeline(incident_id: str, user=Depends(current_user)):
+def make_timeline(incident_id: str, user=Depends(limited("timeline", 10))):
     inc = owned(incident_id, user)
     arts = all_rows("select * from ai_artifacts where incident_id = %s and artifact_type = 'ocr' and status = 'done'", (inc["id"],))
     texts = {str(a["evidence_id"]): (a["edited_text"] if a["edited_text"] is not None else a["text"]) for a in arts}
@@ -322,7 +458,9 @@ def make_timeline(incident_id: str, user=Depends(current_user)):
     try:
         result = ai.draft_timeline(texts)
     except Exception as e:
-        raise HTTPException(502, f"Could not draft the timeline: {str(e)[:200]}")
+        event(logging.ERROR, "timeline failed", error=type(e).__name__, detail=str(e)[:300])
+        alert("ai_timeline_failed", f"Drafting a timeline failed: {type(e).__name__}: {str(e)[:200]}")
+        raise HTTPException(502, "The AI could not finish. Please try again.")
     with transaction() as conn:
         conn.execute("delete from ai_artifacts where incident_id = %s and artifact_type = 'timeline'", (inc["id"],))
         a = conn.execute(
@@ -359,19 +497,27 @@ def get_artifact(artifact_id: str, user=Depends(current_user)):
     return ocr_out(a) if a["artifact_type"] == "ocr" else timeline_out(a)
 
 
+class EventIn(BaseModel):
+    id: str = Field(max_length=64)
+    event: Text | None = Field(default=None, max_length=2000)
+    date: Label | None = Field(default=None, max_length=40)
+    precision: str | None = Field(default=None, max_length=20)
+    review_status: str | None = Field(default=None, max_length=20)
+
+
 class ArtifactPatch(BaseModel):
-    edited_text: str | None = None
-    review_status: str | None = None
-    events: list[dict] | None = None
-    summary: str | None = None
-    summary_status: str | None = None
+    edited_text: Text | None = Field(default=None, max_length=200_000)
+    review_status: str | None = Field(default=None, max_length=20)
+    events: list[EventIn] | None = Field(default=None, max_length=500)
+    summary: Text | None = Field(default=None, max_length=5000)
+    summary_status: str | None = Field(default=None, max_length=20)
 
 
 REVIEW = ("needs_review", "approved", "removed")
 
 
 @app.patch("/api/artifacts/{artifact_id}")
-def patch_artifact(artifact_id: str, body: ArtifactPatch, user=Depends(current_user)):
+def patch_artifact(artifact_id: str, body: ArtifactPatch, user=Depends(limited("edit", 200))):
     a = owned_artifact(artifact_id, user)
     if a["artifact_type"] == "ocr":
         status = body.review_status if body.review_status in REVIEW else a["review_status"]
@@ -383,14 +529,15 @@ def patch_artifact(artifact_id: str, body: ArtifactPatch, user=Depends(current_u
     # Timeline: the user may edit wording, dates and status; the source quote and file stay as drafted.
     old = {e["id"]: e for e in a["events"]}
     events = []
-    for e in body.events if body.events is not None else a["events"]:
+    incoming = [e.model_dump(exclude_unset=True) for e in body.events] if body.events is not None else a["events"]
+    for e in incoming:
         base = old.get(str(e.get("id")))
         if not base:
             continue
         events.append(
             {
                 **base,
-                "event": str(e.get("event", base["event"]))[:2000],
+                "event": e.get("event") if e.get("event") is not None else base["event"],
                 "date": e.get("date", base["date"]) or None,
                 "precision": e.get("precision") if e.get("precision") in ("exact", "approximate", "unknown") else base["precision"],
                 "review_status": e.get("review_status") if e.get("review_status") in REVIEW else base["review_status"],
@@ -414,13 +561,13 @@ class ReportIn(BaseModel):
 
 
 @app.post("/api/incidents/{incident_id}/report")
-def export_report(incident_id: str, body: ReportIn, user=Depends(current_user)):
+def export_report(incident_id: str, body: ReportIn, user=Depends(limited("report", 10))):
     inc = owned(incident_id, user)
     f = body.approved_fields
-    country = str(f.get("country") or "BD")[:2]
+    country = "PK" if str(f.get("country")) == "PK" else "BD"
     evidence = all_rows("select * from evidence_items where incident_id = %s order by created_at", (inc["id"],))
     tl = one("select * from ai_artifacts where incident_id = %s and artifact_type = 'timeline' order by created_at desc limit 1", (inc["id"],))
-    wanted = {str(x) for x in f.get("event_ids") or []}
+    wanted = {str(x)[:64] for x in (f.get("event_ids") or [])[:500]} if isinstance(f.get("event_ids"), list) else set()
     # Only events the user approved go in, whatever the request says.
     events = [e for e in (tl["events"] if tl else []) if e["id"] in wanted and e.get("review_status") == "approved"]
     summary = tl["summary"] if tl and f.get("summary") and tl["summary_status"] == "approved" else None
@@ -439,7 +586,7 @@ def export_report(incident_id: str, body: ReportIn, user=Depends(current_user)):
 
 # ---------------- resources ----------------
 @app.get("/api/resources")
-def resources(country: str = "BD"):
+def resources(country: Annotated[str, Field(max_length=2)] = "BD"):
     return [r for r in RESOURCES if r["country"] == country.upper()]
 
 
@@ -451,7 +598,7 @@ def list_custody(incident_id: str, user=Depends(current_user)):
 
 
 @app.post("/api/incidents/{incident_id}/manifest")
-def manifest(incident_id: str, user=Depends(current_user)):
+def manifest(incident_id: str, user=Depends(limited("manifest", 20))):
     inc = owned(incident_id, user)
     evidence = all_rows("select * from evidence_items where incident_id = %s order by created_at", (inc["id"],))
     custody(None, inc["id"], [e["id"] for e in evidence], "manifest_exported")
@@ -461,7 +608,7 @@ def manifest(incident_id: str, user=Depends(current_user)):
 
 # ---------------- gaps ----------------
 @app.post("/api/incidents/{incident_id}/gaps")
-def gaps(incident_id: str, user=Depends(current_user)):
+def gaps(incident_id: str, user=Depends(limited("gaps", 30))):
     inc = owned(incident_id, user)
     n = one("select count(*) as n from evidence_items where incident_id = %s", (inc["id"],))["n"]
     ocr = all_rows("select coalesce(edited_text, text) as t from ai_artifacts where incident_id = %s and artifact_type = 'ocr'", (inc["id"],))
@@ -471,11 +618,17 @@ def gaps(incident_id: str, user=Depends(current_user)):
 
 
 # ---------------- journey ----------------
+class StepIn(BaseModel):
+    stage: Label = Field(max_length=40)
+    at: Label = Field(default="", max_length=40)
+    note: Text = Field(default="", max_length=1000)
+
+
 class JourneyIn(BaseModel):
-    incident_id: str | None = None
-    steps: list[dict] = Field(default_factory=list, max_length=100)
-    reference_no: str = Field(default="", max_length=200)
-    submitted_to: str = Field(default="", max_length=200)
+    incident_id: str | None = Field(default=None, max_length=64)
+    steps: list[StepIn] = Field(default_factory=list, max_length=100)
+    reference_no: Label = Field(default="", max_length=200)
+    submitted_to: Label = Field(default="", max_length=200)
     follow_up_on: date | None = None
 
 
@@ -492,9 +645,9 @@ def get_journey(incident_id: str, user=Depends(current_user)):
 
 
 @app.put("/api/incidents/{incident_id}/journey")
-def put_journey(incident_id: str, body: JourneyIn, user=Depends(current_user)):
+def put_journey(incident_id: str, body: JourneyIn, user=Depends(limited("journey", 60))):
     inc = owned(incident_id, user)
-    steps = [{"stage": str(s.get("stage", ""))[:40], "at": str(s.get("at", ""))[:40], "note": str(s.get("note", ""))[:1000]} for s in body.steps]
+    steps = [s.model_dump() for s in body.steps]
     j = one(
         """insert into journeys (incident_id, steps, reference_no, submitted_to, follow_up_on) values (%s, %s, %s, %s, %s)
            on conflict (incident_id) do update set steps = excluded.steps, reference_no = excluded.reference_no,
@@ -516,8 +669,8 @@ def journeys_due(user=Depends(current_user)):
 
 # ---------------- trusted circle (shares) ----------------
 class ShareIn(BaseModel):
-    evidence_ids: list[str]
-    recipient_label: str = Field(default="", max_length=80)
+    evidence_ids: list[Annotated[str, Field(max_length=64)]] = Field(max_length=200)
+    recipient_label: Label = Field(default="", max_length=80)
     expires_in_hours: int = 24
 
 
@@ -528,7 +681,7 @@ def list_shares(incident_id: str, user=Depends(current_user)):
 
 
 @app.post("/api/incidents/{incident_id}/shares")
-def create_share(incident_id: str, body: ShareIn, user=Depends(current_user)):
+def create_share(incident_id: str, body: ShareIn, user=Depends(limited("share", 20))):
     inc = owned(incident_id, user)
     mine = {str(e) for e in evidence_ids(inc["id"])}
     valid = [e for e in body.evidence_ids if e in mine]
@@ -546,7 +699,7 @@ def create_share(incident_id: str, body: ShareIn, user=Depends(current_user)):
 
 
 @app.post("/api/shares/{share_id}/revoke")
-def revoke_share(share_id: str, user=Depends(current_user)):
+def revoke_share(share_id: str, user=Depends(limited("revoke", 30))):
     s = one("select s.* from shares s join incidents i on i.id = s.incident_id where s.id = %s and i.owner_user_id = %s", (uid(share_id), user["id"]))
     if not s:
         raise HTTPException(404, "Not found")
@@ -558,7 +711,7 @@ def revoke_share(share_id: str, user=Depends(current_user)):
 
 # ---------------- witness portal (owner side) ----------------
 class InviteIn(BaseModel):
-    label: str = Field(default="", max_length=80)
+    label: Label = Field(default="", max_length=80)
     expires_in_hours: int = 72
 
 
@@ -569,7 +722,7 @@ def list_invites(incident_id: str, user=Depends(current_user)):
 
 
 @app.post("/api/incidents/{incident_id}/witness-invites")
-def create_invite(incident_id: str, body: InviteIn, user=Depends(current_user)):
+def create_invite(incident_id: str, body: InviteIn, user=Depends(limited("invite", 20))):
     inc = owned(incident_id, user)
     hours = min(max(body.expires_in_hours, 1), 336)
     return one(
@@ -600,20 +753,12 @@ def witness_file_url(file_id: str, user=Depends(current_user)):
 
 
 # ---------------- public (no sign-in) ----------------
-_hits: dict[str, list[float]] = {}
-
-
-def rate_limit(request: Request, limit: int = 10, window: int = 600) -> None:
-    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
-    t = time.time()
-    recent = [x for x in _hits.get(ip, []) if x > t - window]
-    if len(recent) >= limit:
-        raise HTTPException(429, "Too many tries. Please wait a few minutes.")
-    _hits[ip] = recent + [t]
+def rate_limit(request: Request, limit: int = 10, window: int = 600, bucket: str = "public") -> None:
+    enforce(f"{bucket}:{limit}:{client_ip(request)}", limit, window)
 
 
 @app.get("/api/public/shares/{token}")
-def open_share(token: str, request: Request):
+def open_share(token: Annotated[str, Field(max_length=128)], request: Request):
     rate_limit(request, 60)
     s = one("select * from shares where token = %s and revoked_at is null and expires_at > now()", (token[:128],))
     if not s:
@@ -648,7 +793,7 @@ def live_invite(token: str) -> dict:
 
 
 @app.get("/api/public/witness/{token}")
-def check_invite(token: str, request: Request):
+def check_invite(token: Annotated[str, Field(max_length=128)], request: Request):
     rate_limit(request, 60)
     inv = live_invite(token)
     return {"label": inv["label"], "expires_at": inv["expires_at"]}
@@ -658,24 +803,29 @@ def check_invite(token: str, request: Request):
 async def submit_witness(
     token: str,
     request: Request,
-    statement: str = Form(default=""),
-    witness_name: str | None = Form(default=None),
+    statement: str = Form(default="", max_length=20000),
+    witness_name: str | None = Form(default=None, max_length=100),
     files: list[UploadFile] = File(default=[]),
 ):
     rate_limit(request, 10)
     inv = live_invite(token)
+    try:
+        statement = clean_text(statement)
+        witness_name = clean_label(witness_name or "", 100)
+    except ValueError:
+        raise HTTPException(422, "Some information isn't right. Please check and try again.")
     if not statement.strip() and not files:
         raise HTTPException(400, "Write a statement or add a file")
     if len(files) > 10:
         raise HTTPException(400, "Up to 10 files")
-    blobs = [(f.filename or "file", *(await read_upload(f))) for f in files]
+    blobs = [(clean_filename(f.filename), *(await read_upload(f))) for f in files]
     # Claim the one-time link first so two sends can't both get in.
     claimed = one("update witness_invites set used_at = now() where id = %s and used_at is null returning id", (inv["id"],))
     if not claimed:
         raise HTTPException(404, LINK_GONE)
     st = one(
         "insert into witness_statements (invite_id, incident_id, witness_name, statement) values (%s, %s, %s, %s) returning *",
-        (inv["id"], inv["incident_id"], (witness_name or "").strip()[:100] or None, statement.strip()[:20000]),
+        (inv["id"], inv["incident_id"], witness_name or None, statement),
     )
     for name, data, mime in blobs:
         fid = str(uuid.uuid4())
@@ -690,7 +840,7 @@ async def submit_witness(
 
 # ---------------- insights ----------------
 @app.post("/api/patterns")
-def patterns(user=Depends(current_user)):
+def patterns(user=Depends(limited("patterns", 20))):
     mine = all_rows("select * from incidents where owner_user_id = %s", (user["id"],))
     for i in mine:
         i["id"] = str(i["id"])
@@ -719,11 +869,11 @@ def community(user=Depends(current_user)):
 
 
 class ScamIn(BaseModel):
-    text: str = Field(max_length=20000)
+    text: Text = Field(max_length=20000)
 
 
 @app.post("/api/scam-explain")
-def scam(body: ScamIn, user=Depends(current_user)):
+def scam(body: ScamIn, user=Depends(limited("scam", 30))):
     return explain_scam(body.text)
 
 

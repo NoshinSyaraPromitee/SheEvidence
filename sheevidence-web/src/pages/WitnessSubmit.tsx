@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { ErrorNote, ErrorState } from "../components/ErrorState";
 import { useCalm } from "../lib/calm";
 import Icon from "../components/Icon";
 import Loading from "../components/Loading";
@@ -10,6 +10,7 @@ import { errorMessage } from "../lib/errors";
 import { useT } from "../lib/i18n";
 
 export default function WitnessSubmit() {
+  const [loadErr, setLoadErr] = useState<unknown>(null);
   const { token = "" } = useParams();
   const { t } = useT();
   const [invite, setInvite] = useState<{ label: string; expires_at: string } | null>(null);
@@ -22,7 +23,7 @@ export default function WitnessSubmit() {
   useCalm(done ? 1 : 0.1 + (name.trim() ? 0.1 : 0) + Math.min(statement.trim().length / 300, 1) * 0.4 + (files.length ? 0.15 : 0));
 
   useEffect(() => {
-    api.checkWitnessInvite(token).then(setInvite).catch((e) => setErr(errorMessage(e)));
+    api.checkWitnessInvite(token).then(setInvite).catch(setLoadErr);
   }, [token]);
 
   async function submit(e: FormEvent) {
@@ -40,7 +41,8 @@ export default function WitnessSubmit() {
   }
 
   if (done) return <p className="card text-emerald-800"><Icon name="check" /> {t("witnessThanks")}</p>;
-  if (!invite) return err ? <p className="card text-slate-700">{err}</p> : <Loading />;
+  if (loadErr) return <ErrorState error={loadErr} />;
+  if (!invite) return <Loading />;
 
   return (
     <form onSubmit={submit} className="space-y-4">
@@ -70,7 +72,7 @@ export default function WitnessSubmit() {
           }}
         />
       </label>
-      {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
+      {err && <ErrorNote>{err}</ErrorNote>}
       <p className="text-xs text-slate-500">{t("witnessOnce")}</p>
       <button className="btn-primary" disabled={busy || (!statement.trim() && files.length === 0)}>
         {busy ? t("saving") : t("witnessSend")}

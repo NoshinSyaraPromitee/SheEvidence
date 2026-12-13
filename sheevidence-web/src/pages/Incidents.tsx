@@ -1,3 +1,4 @@
+import { ErrorNote, ErrorState } from "../components/ErrorState";
 import { useCalm } from "../lib/calm";
 import Loading from "../components/Loading";
 import { useEffect, useState, type FormEvent } from "react";
@@ -11,6 +12,7 @@ import { useSafety } from "../lib/safety";
 import { CATEGORIES, REGIONS, type Category, type DatePrecision, type Incident, type Region } from "../lib/types";
 
 export default function Incidents() {
+  const [loadErr, setLoadErr] = useState<unknown>(null);
   const { t } = useT();
   const { settings } = useSafety();
   const nav = useNavigate();
@@ -34,7 +36,7 @@ export default function Incidents() {
   useCalm(showForm ? 0.05 + filled * 0.07 : 0);
 
   useEffect(() => {
-    api.listIncidents().then(setItems).catch((e) => setErr(errorMessage(e)));
+    api.listIncidents().then(setItems).catch(setLoadErr);
   }, []);
 
   async function create(e: FormEvent) {
@@ -57,6 +59,7 @@ export default function Incidents() {
     }
   }
 
+  if (loadErr) return <ErrorState error={loadErr} />;
   return (
     <div className="space-y-6">
       <section className="relative overflow-hidden rounded-[28px] bg-violet-100 px-6 py-9 sm:px-10 sm:py-12">
@@ -73,7 +76,7 @@ export default function Incidents() {
       </section>
       <h2 className="text-2xl font-bold">{t("incidents")}</h2>
 
-      {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
+      {err && <ErrorNote>{err}</ErrorNote>}
 
       {showForm && (
         <form onSubmit={create} className="card grid gap-4 sm:grid-cols-2">

@@ -1,4 +1,4 @@
-import { Sparkles, TriangleAlert } from "lucide-react";
+import { ErrorNote } from "../components/ErrorState";
 import Icon from "../components/Icon";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
@@ -62,7 +62,7 @@ export default function ScamCheck() {
           {busy ? t("loading") : <><Icon name="spark" /> {t("scamExplain")}</>}
         </button>
       </section>
-      {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
+      {err && <ErrorNote>{err}</ErrorNote>}
       {findings?.length === 0 && <p className="card text-slate-600">{t("scamNone")}</p>}
       <ul className="space-y-3">
         {findings?.map((f) => (

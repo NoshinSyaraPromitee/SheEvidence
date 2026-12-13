@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, TriangleAlert } from "lucide-react";
+import { ErrorNote, ErrorState } from "../components/ErrorState";
 import { useCalm } from "../lib/calm";
 import Icon from "../components/Icon";
 import Loading from "../components/Loading";
@@ -11,6 +11,7 @@ import { useT } from "../lib/i18n";
 import type { DatePrecision, EvidenceItem, ReviewStatus, TimelineArtifact, TimelineEvent } from "../lib/types";
 
 export default function Timeline() {
+  const [loadErr, setLoadErr] = useState<unknown>(null);
   const { id = "" } = useParams();
   const { t } = useT();
   const [tl, setTl] = useState<TimelineArtifact | null>(null);
@@ -34,7 +35,7 @@ export default function Timeline() {
         setSummaryStatus(a.timeline?.summary_status ?? "needs_review");
         setEvidence(ev);
       })
-      .catch((e) => setErr(errorMessage(e)))
+      .catch(setLoadErr)
       .finally(() => setLoaded(true));
   }, [id]);
 
@@ -60,6 +61,7 @@ export default function Timeline() {
     }
   }
 
+  if (loadErr) return <ErrorState error={loadErr} />;
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -67,7 +69,7 @@ export default function Timeline() {
         <Link to={`/incidents/${id}/report`} className="btn-primary">{t("report")} <span className="flip-rtl"><Icon name="right" /></span></Link>
       </div>
       <h1 className="text-2xl font-bold">{t("timeline")}</h1>
-      {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
+      {err && <ErrorNote>{err}</ErrorNote>}
       {!loaded && <Loading />}
       {loaded && !tl && <p className="card text-slate-600">{t("noTimeline")}</p>}
 

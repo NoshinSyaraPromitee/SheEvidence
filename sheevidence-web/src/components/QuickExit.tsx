@@ -1,4 +1,3 @@
-import { X } from "lucide-react";
 import Icon from "./Icon";
 import { useEffect } from "react";
 import { QUICK_EXIT_URL } from "../lib/config";

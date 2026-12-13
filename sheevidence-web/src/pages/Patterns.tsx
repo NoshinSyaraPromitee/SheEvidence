@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { ErrorNote, ErrorState } from "../components/ErrorState";
 import Icon from "../components/Icon";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
@@ -8,6 +8,7 @@ import { useT, type Key } from "../lib/i18n";
 import type { Incident, Pattern } from "../lib/types";
 
 export default function Patterns() {
+  const [loadErr, setLoadErr] = useState<unknown>(null);
   const { t } = useT();
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [patterns, setPatterns] = useState<Pattern[] | null>(null);
@@ -15,7 +16,7 @@ export default function Patterns() {
   const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    api.listIncidents().then(setIncidents).catch((e) => setErr(errorMessage(e)));
+    api.listIncidents().then(setIncidents).catch(setLoadErr);
   }, []);
 
   async function run() {
@@ -31,6 +32,7 @@ export default function Patterns() {
 
   const title = (id: string) => incidents.find((i) => i.id === id)?.title ?? id.slice(0, 8);
 
+  if (loadErr) return <ErrorState error={loadErr} />;
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">{t("patterns")}</h1>
@@ -39,7 +41,7 @@ export default function Patterns() {
         {busy ? t("loading") : <><Icon name="spark" /> {t("findPatterns")}</>}
       </button>
       {incidents.length < 2 && <p className="text-sm text-slate-500">{t("patternsNeedTwo")}</p>}
-      {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
+      {err && <ErrorNote>{err}</ErrorNote>}
       {patterns?.length === 0 && <p className="card text-slate-600">{t("noPatterns")}</p>}
       <ul className="grid gap-3 sm:grid-cols-2">
         {patterns?.map((p, i) => (

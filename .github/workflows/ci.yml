@@ -1,0 +1,56 @@
+# Checks every push. Render deploys the API only after these pass (autoDeployTrigger: checksPass),
+# and Vercel only publishes a frontend that builds. A broken commit never reaches users.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sheevidence-web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: sheevidence-web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      DEV_AUTH: "true"
+      LOCAL_STORAGE_DIR: /tmp/files
+      SUPABASE_URL: http://localhost:9
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r sheevidence-api/requirements.txt
+      - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f sheevidence-api/schema.sql
+      - name: Start the API
+        working-directory: sheevidence-api
+        run: nohup uvicorn app.main:app --port 8000 --no-access-log > /tmp/api.log 2>&1 &
+      - name: Wait until healthy
+        run: for i in $(seq 1 30); do curl -sf localhost:8000/api/health && exit 0; sleep 1; done; exit 1
+      - name: Smoke and security tests
+        run: python sheevidence-api/tests/smoke.py
+      - name: API log (on failure)
+        if: failure()
+        run: cat /tmp/api.log

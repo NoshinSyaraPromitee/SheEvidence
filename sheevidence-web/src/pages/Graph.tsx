@@ -1,11 +1,10 @@
-import { ArrowLeft } from "lucide-react";
+import { ErrorState } from "../components/ErrorState";
 import { useCalm } from "../lib/calm";
 import Icon from "../components/Icon";
 import Loading from "../components/Loading";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../lib/api";
-import { errorMessage } from "../lib/errors";
 import { useT, type Key } from "../lib/i18n";
 import type { Artifacts, EvidenceItem, Incident, WitnessStatement } from "../lib/types";
 
@@ -61,21 +60,22 @@ function build(inc: Incident, ev: EvidenceItem[], art: Artifacts, wit: WitnessSt
 }
 
 export default function Graph() {
+  const [loadErr, setLoadErr] = useState<unknown>(null);
   useCalm(0.85);
   const { id = "" } = useParams();
   const { t } = useT();
   const [data, setData] = useState<{ inc: Incident; ev: EvidenceItem[]; art: Artifacts; wit: WitnessStatement[] } | null>(null);
   const [sel, setSel] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.all([api.getIncident(id), api.listEvidence(id), api.getArtifacts(id), api.listWitnessStatements(id)])
       .then(([inc, ev, art, wit]) => setData({ inc, ev, art, wit }))
-      .catch((e) => setErr(errorMessage(e)));
+      .catch(setLoadErr);
   }, [id]);
 
   const graph = useMemo(() => (data ? build(data.inc, data.ev, data.art, data.wit) : null), [data]);
-  if (!graph) return err ? <p className="text-slate-500">{err}</p> : <Loading />;
+  if (loadErr) return <ErrorState error={loadErr} />;
+  if (!graph) return <Loading />;
 
   const pos = new Map<string, { x: number; y: number }>();
   const perCol = [0, 0, 0, 0];

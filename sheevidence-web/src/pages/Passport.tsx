@@ -1,4 +1,4 @@
-import { ArrowLeft, Download } from "lucide-react";
+import { ErrorNote, ErrorState } from "../components/ErrorState";
 import { useCalm } from "../lib/calm";
 import Icon from "../components/Icon";
 import Loading from "../components/Loading";
@@ -13,6 +13,7 @@ import { useT, type Key } from "../lib/i18n";
 import type { CustodyEvent, EvidenceItem } from "../lib/types";
 
 export default function Passport() {
+  const [loadErr, setLoadErr] = useState<unknown>(null);
   useCalm(0.9);
   const { id = "" } = useParams();
   const { t } = useT();
@@ -26,7 +27,7 @@ export default function Passport() {
         setEv(e);
         setLog(c);
       })
-      .catch((e) => setErr(errorMessage(e)));
+      .catch(setLoadErr);
 
   useEffect(() => {
     load();
@@ -47,7 +48,8 @@ export default function Passport() {
     }
   }
 
-  if (!ev) return err ? <p className="text-slate-500">{err}</p> : <Loading />;
+  if (loadErr) return <ErrorState error={loadErr} />;
+  if (!ev) return <Loading />;
 
   return (
     <div className="space-y-6">
@@ -57,7 +59,7 @@ export default function Passport() {
       </div>
       <h1 className="text-2xl font-bold">{t("passport")}</h1>
       <p className="text-sm text-slate-600">{t("passportIntro")}</p>
-      {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
+      {err && <ErrorNote>{err}</ErrorNote>}
       {ev.length === 0 && <p className="card text-slate-600">{t("noEvidence")}</p>}
 
       {ev.map((e) => (

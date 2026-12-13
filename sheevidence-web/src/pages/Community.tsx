@@ -1,6 +1,7 @@
+import { ErrorState } from "../components/ErrorState";
+import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
-import { errorMessage } from "../lib/errors";
 import { useT, type Key } from "../lib/i18n";
 import type { CommunityBucket, CommunityInsights } from "../lib/types";
 
@@ -28,19 +29,20 @@ function Bars({ title, buckets, prefix, threshold }: { title: string; buckets: C
 const GUIDES = ["scam", "recruit", "general"] as const;
 
 export default function Community() {
+  const [loadErr, setLoadErr] = useState<unknown>(null);
   const { t } = useT();
   const [data, setData] = useState<CommunityInsights | null>(null);
-  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    api.getCommunityInsights().then(setData).catch((e) => setErr(errorMessage(e)));
+    api.getCommunityInsights().then(setData).catch(setLoadErr);
   }, []);
 
+  if (loadErr) return <ErrorState error={loadErr} />;
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">{t("community")}</h1>
       <p className="text-sm text-slate-600">{t("communityIntro")}</p>
-      {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
+      {!data && <Loading />}
       {data && (
         <div className="grid gap-4 md:grid-cols-2">
           <Bars title={t("byCategory")} buckets={data.by_category} prefix="cat_" threshold={data.threshold} />

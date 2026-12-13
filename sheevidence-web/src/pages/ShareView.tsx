@@ -1,23 +1,23 @@
+import { ErrorState } from "../components/ErrorState";
 import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { api } from "../lib/api";
-import { errorMessage } from "../lib/errors";
 import { formatBytes } from "../lib/hash";
 import { useT } from "../lib/i18n";
 import type { SharedView } from "../lib/types";
 
 export default function ShareView() {
+  const [loadErr, setLoadErr] = useState<unknown>(null);
   const { token = "" } = useParams();
   const { t } = useT();
   const [data, setData] = useState<SharedView | null>(null);
-  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    api.openShare(token).then(setData).catch((e) => setErr(errorMessage(e)));
+    api.openShare(token).then(setData).catch(setLoadErr);
   }, [token]);
 
-  if (err) return <p className="card text-slate-700">{err}</p>;
+  if (loadErr) return <ErrorState error={loadErr} />;
   if (!data) return <Loading />;
 
   return (

@@ -12,7 +12,6 @@ export const LANGS: { code: Lang; label: string }[] = [
 
 export const en = {
   appName: "SheEvidence",
-  tagline: "Your private notes. Only you can see them.",
   quickExit: "Quick exit",
   signOut: "Sign out",
   incidents: "My records",
@@ -147,7 +146,6 @@ export type Key = keyof typeof en;
 
 const bn: Record<Key, string> = {
   appName: "SheEvidence",
-  tagline: "আপনার গোপন নোট। শুধু আপনিই দেখতে পান।",
   quickExit: "দ্রুত বের হন",
   signOut: "বের হন",
   incidents: "আমার রেকর্ড",

@@ -1,3 +1,4 @@
+import { ErrorNote } from "./ErrorState";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
@@ -50,7 +51,7 @@ export default function WitnessPanel({ incidentId }: { incidentId: string }) {
         <h2 className="font-semibold">{t("witnessTitle")}</h2>
         <p className="text-xs text-slate-500">{t("witnessIntro")}</p>
       </div>
-      {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
+      {err && <ErrorNote>{err}</ErrorNote>}
 
       <div className="grid gap-2 sm:grid-cols-[1fr_10rem_auto]">
         <input className="input" placeholder={t("witnessLabel")} value={label} onChange={(e) => setLabel(e.target.value)} />

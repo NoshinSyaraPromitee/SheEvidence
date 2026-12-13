@@ -3,7 +3,6 @@ import type { Key } from "./i18n";
 
 export const ur: Record<Key, string> = {
   appName: "SheEvidence",
-  tagline: "آپ کے نجی نوٹس۔ صرف آپ انہیں دیکھ سکتی ہیں۔",
   quickExit: "فوراً باہر نکلیں",
   signOut: "باہر نکلیں",
   incidents: "میرے ریکارڈ",

@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ErrorNote, ErrorState } from "../components/ErrorState";
 import { useCalm } from "../lib/calm";
 import Icon from "../components/Icon";
 import Loading from "../components/Loading";
@@ -70,7 +70,7 @@ function OcrCard({ ev, art, focusQuote }: { ev: EvidenceItem; art: OcrArtifact; 
         <h2 className="font-semibold break-all" dir="auto">{ev.original_filename}</h2>
         <AiBadge status={status} />
       </div>
-      {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
+      {err && <ErrorNote>{err}</ErrorNote>}
       <div className="grid gap-4 md:grid-cols-2">
         <figure className="space-y-1">
           <figcaption className="text-xs font-medium text-slate-500">{t("original")}</figcaption>
@@ -113,6 +113,7 @@ function OcrCard({ ev, art, focusQuote }: { ev: EvidenceItem; art: OcrArtifact; 
 }
 
 export default function OcrReview() {
+  const [loadErr, setLoadErr] = useState<unknown>(null);
   useCalm(0.62);
   const { id = "" } = useParams();
   const [params] = useSearchParams();
@@ -120,18 +121,18 @@ export default function OcrReview() {
   const focusQuote = params.get("q");
   const { t } = useT();
   const [data, setData] = useState<{ ev: EvidenceItem[]; ocr: OcrArtifact[] } | null>(null);
-  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.all([api.listEvidence(id), api.getArtifacts(id)])
       .then(([ev, a]) => setData({ ev, ocr: a.ocr }))
-      .catch((e) => setErr(errorMessage(e)));
+      .catch(setLoadErr);
   }, [id]);
 
   useEffect(() => {
     if (data && focusEv) document.getElementById(`ev-${focusEv}`)?.scrollIntoView({ behavior: "smooth" });
   }, [data, focusEv]);
 
+  if (loadErr) return <ErrorState error={loadErr} />;
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -139,8 +140,7 @@ export default function OcrReview() {
         <Link to={`/incidents/${id}/timeline`} className="btn-primary">{t("timeline")} <span className="flip-rtl"><Icon name="right" /></span></Link>
       </div>
       <h1 className="text-2xl font-bold">{t("ocrReview")}</h1>
-      {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
-      {!data && !err && <Loading />}
+      {!data && <Loading />}
       {data?.ocr.length === 0 && <p className="card text-slate-600">{t("noTimeline")}</p>}
       {data?.ocr.map((art) => {
         const ev = data.ev.find((e) => e.id === art.evidence_id);

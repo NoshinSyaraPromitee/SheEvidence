@@ -1,19 +1,22 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router";
+import ErrorBoundary from "./components/ErrorBoundary";
 import Layout from "./components/Layout";
+import { Splash } from "./components/Loading";
 import PublicLayout from "./components/PublicLayout";
 import { useAuth } from "./lib/auth";
-import { useEffect, useState } from "react";
-import { Splash } from "./components/Loading";
+import { reportError } from "./lib/errors";
 import Community from "./pages/Community";
 import Graph from "./pages/Graph";
 import IncidentDetail from "./pages/IncidentDetail";
 import Incidents from "./pages/Incidents";
 import Login from "./pages/Login";
+import NotFound from "./pages/NotFound";
 import OcrReview from "./pages/OcrReview";
 import Passport from "./pages/Passport";
 import Patterns from "./pages/Patterns";
 import Report from "./pages/Report";
+import ResetPassword from "./pages/ResetPassword";
 import Resources from "./pages/Resources";
 import SafetySettings from "./pages/SafetySettings";
 import ScamCheck from "./pages/ScamCheck";
@@ -29,7 +32,9 @@ function Protected({ children }: { children: ReactNode }) {
   return user ? <>{children}</> : <Navigate to="/login" replace />;
 }
 
-const p = (el: ReactNode) => <Protected>{el}</Protected>;
+// Every page gets its own crash screen, so one broken page never blanks the whole app.
+const safe = (el: ReactNode) => <ErrorBoundary>{el}</ErrorBoundary>;
+const p = (el: ReactNode) => <Protected>{safe(el)}</Protected>;
 
 export default function App() {
   // Show the glowing-girl splash once per browser session while the app starts.
@@ -52,17 +57,32 @@ export default function App() {
     }, 2200);
     return () => clearTimeout(id);
   }, [intro]);
+
+  // Errors that escape every handler are still reported (no record content is sent).
+  useEffect(() => {
+    const onError = (e: ErrorEvent) => reportError("uncaught", e.error ?? e.message);
+    const onRejection = (e: PromiseRejectionEvent) => reportError("unhandled", e.reason);
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => {
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
+  }, []);
+
   if (intro) return <Splash />;
 
   return (
     <Routes>
       <Route element={<PublicLayout />}>
-        <Route path="/s/:token" element={<ShareView />} />
-        <Route path="/w/:token" element={<WitnessSubmit />} />
-        <Route path="/verify" element={<Verify />} />
+        <Route path="/s/:token" element={safe(<ShareView />)} />
+        <Route path="/w/:token" element={safe(<WitnessSubmit />)} />
+        <Route path="/verify" element={safe(<Verify />)} />
       </Route>
       <Route element={<Layout />}>
-        <Route path="/login" element={<Login />} />
+        <Route path="/" element={<Navigate to="/incidents" replace />} />
+        <Route path="/login" element={safe(<Login />)} />
+        <Route path="/reset-password" element={safe(<ResetPassword />)} />
         <Route path="/incidents" element={p(<Incidents />)} />
         <Route path="/incidents/:id" element={p(<IncidentDetail />)} />
         <Route path="/incidents/:id/ocr" element={p(<OcrReview />)} />
@@ -76,7 +96,7 @@ export default function App() {
         <Route path="/community" element={p(<Community />)} />
         <Route path="/resources" element={p(<Resources />)} />
         <Route path="/safety" element={p(<SafetySettings />)} />
-        <Route path="*" element={<Navigate to="/incidents" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

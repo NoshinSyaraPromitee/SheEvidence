@@ -1,4 +1,4 @@
-import { ArrowLeft, Sparkles } from "lucide-react";
+import { ErrorNote, ErrorState } from "../components/ErrorState";
 import { useCalm } from "../lib/calm";
 import Icon from "../components/Icon";
 import Loading, { Splash } from "../components/Loading";
@@ -22,6 +22,7 @@ interface Pending {
 }
 
 export default function IncidentDetail() {
+  const [loadErr, setLoadErr] = useState<unknown>(null);
   const { id = "" } = useParams();
   const { t } = useT();
   const nav = useNavigate();
@@ -43,7 +44,7 @@ export default function IncidentDetail() {
       setInc(i);
       setEvidence(ev);
     } catch (e) {
-      setErr(errorMessage(e));
+      setLoadErr(e);
     }
   }, [id]);
 
@@ -122,7 +123,8 @@ export default function IncidentDetail() {
     }
   }
 
-  if (!inc) return err ? <p className="text-slate-500">{err}</p> : <Loading />;
+  if (loadErr) return <ErrorState error={loadErr} />;
+  if (!inc) return <Loading />;
 
   return (
     <div className="space-y-6">
@@ -154,7 +156,7 @@ export default function IncidentDetail() {
         )}
       </section>
 
-      {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
+      {err && <ErrorNote>{err}</ErrorNote>}
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{t("evidence")}</h2>

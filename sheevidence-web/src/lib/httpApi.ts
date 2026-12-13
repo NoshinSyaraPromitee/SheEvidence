@@ -14,7 +14,18 @@ async function req<T>(path: string, init: RequestInit = {}, opts: { auth?: boole
     headers.set("Authorization", `Bearer ${token}`);
   }
   if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
-  const res = await fetch(`${API_URL}/api${path}`, { ...init, headers });
+  // Give up after a while instead of spinning forever; uploads get longer.
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), init.body instanceof FormData ? 180_000 : 90_000);
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api${path}`, { ...init, headers, signal: ctrl.signal });
+  } catch (e) {
+    const timedOut = (e as Error).name === "AbortError";
+    throw new ApiError(0, timedOut ? "timeout" : "network", timedOut ? "timeout" : "network");
+  } finally {
+    clearTimeout(timer);
+  }
   if (!res.ok) {
     let msg = res.statusText;
     try {

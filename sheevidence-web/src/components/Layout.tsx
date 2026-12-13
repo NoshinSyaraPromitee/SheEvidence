@@ -1,4 +1,4 @@
-import { Lock } from "lucide-react";
+import OfflineBanner from "./OfflineBanner";
 import Icon from "./Icon";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router";
@@ -42,6 +42,7 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <OfflineBanner />
       {settings.showQuickExit && <QuickExit />}
       <header className="rounded-b-[28px] border-b border-violet-100 bg-white shadow-[0_12px_30px_-24px_rgb(0_0_0/0.9)] backdrop-blur-md print:hidden">
         <div className="mx-auto max-w-5xl px-4 py-3">

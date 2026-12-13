@@ -1,4 +1,4 @@
-import { ArrowLeft, Download } from "lucide-react";
+import { ErrorNote, ErrorState } from "../components/ErrorState";
 import { useCalm } from "../lib/calm";
 import Icon from "../components/Icon";
 import Loading from "../components/Loading";
@@ -12,6 +12,7 @@ import { useT } from "../lib/i18n";
 import type { Artifacts, Country, EvidenceItem, Incident } from "../lib/types";
 
 export default function Report() {
+  const [loadErr, setLoadErr] = useState<unknown>(null);
   useCalm(1);
   const { id = "" } = useParams();
   const { t } = useT();
@@ -29,7 +30,7 @@ export default function Report() {
         setEv(e);
         setArt(a);
       })
-      .catch((e) => setErr(errorMessage(e)));
+      .catch(setLoadErr);
   }, [id]);
 
   const approved = (art?.timeline?.events ?? [])
@@ -60,7 +61,8 @@ export default function Report() {
     }
   }
 
-  if (!inc || !art) return err ? <p className="text-slate-500">{err}</p> : <Loading />;
+  if (loadErr) return <ErrorState error={loadErr} />;
+  if (!inc || !art) return <Loading />;
 
   return (
     <div className="space-y-6">
@@ -77,7 +79,7 @@ export default function Report() {
       </div>
       <p className="text-sm text-slate-600 print:hidden">{t("onlyApproved")}</p>
       <GapPanel incident={inc} onUpdated={setInc} />
-      {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 print:hidden">{err}</p>}
+      {err && <ErrorNote>{err}</ErrorNote>}
       {approved.length === 0 && (
         <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 print:hidden">
           {t("nothingApproved")}

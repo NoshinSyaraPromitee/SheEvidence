@@ -10,6 +10,9 @@ interface Auth {
   signUp: (email: string, password: string) => Promise<{ needsConfirm: boolean }>;
   signInDemo: (email: string) => void;
   signOut: () => Promise<void>;
+  /** Email a password-reset link. Its expiry (30 min) is set in Supabase: Email OTP expiration = 1800. */
+  requestPasswordReset: (email: string) => Promise<void>;
+  updatePassword: (password: string) => Promise<void>;
 }
 
 const Ctx = createContext<Auth | null>(null);
@@ -67,6 +70,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (supabase) await supabase.auth.signOut();
       sessionStorage.removeItem("mock-user");
       setUser(null);
+    },
+    async requestPasswordReset(email) {
+      if (!supabase) return;
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) throw error;
+    },
+    async updatePassword(password) {
+      if (!supabase) throw new Error("Supabase not configured");
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
     },
   };
 

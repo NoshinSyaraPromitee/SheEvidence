@@ -1,26 +1,26 @@
-import { ExternalLink } from "lucide-react";
+import { ErrorState } from "../components/ErrorState";
 import Icon from "../components/Icon";
 import { RESOURCE_TEXT } from "../data/resourceText";
 import { AnimationCredit } from "../components/Loading";
 import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
-import { errorMessage } from "../lib/errors";
 import { useT } from "../lib/i18n";
 import type { Country, Resource } from "../lib/types";
 
 export default function Resources() {
+  const [loadErr, setLoadErr] = useState<unknown>(null);
   const { t, lang } = useT();
   const tx = (r: Resource) => ({ ...r, ...(RESOURCE_TEXT[r.id]?.[lang] ?? {}) });
   const [country, setCountry] = useState<Country>("BD");
   const [items, setItems] = useState<Resource[] | null>(null);
-  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
     setItems(null);
-    api.listResources(country).then(setItems).catch((e) => setErr(errorMessage(e)));
+    api.listResources(country).then(setItems).catch(setLoadErr);
   }, [country]);
 
+  if (loadErr) return <ErrorState error={loadErr} />;
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">{t("resources")}</h1>
@@ -35,8 +35,7 @@ export default function Resources() {
         ))}
       </div>
 
-      {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
-      {items === null && !err && <Loading />}
+      {items === null && <Loading />}
       {items?.length === 0 && <p className="card text-slate-600">{t("pkPending")}</p>}
 
       <ul className="grid gap-3 md:grid-cols-2">

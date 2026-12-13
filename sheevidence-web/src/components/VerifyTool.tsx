@@ -1,4 +1,4 @@
-import { Check, X } from "lucide-react";
+import { ErrorNote } from "./ErrorState";
 import Icon from "./Icon";
 import { useState } from "react";
 import { sha256File } from "../lib/hash";
@@ -47,7 +47,7 @@ export default function VerifyTool({ known }: { known?: Known[] }) {
         <input type="file" className="text-sm" disabled={!manifest} onChange={(e) => e.target.files?.[0] && check(e.target.files[0])} />
       </label>
       {busy && <p className="text-sm text-slate-500">{t("hashing")}</p>}
-      {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
+      {err && <ErrorNote>{err}</ErrorNote>}
       {result && (
         <div className={`rounded-lg p-3 text-sm ${result.match ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900"}`}>
           <p className="font-semibold">

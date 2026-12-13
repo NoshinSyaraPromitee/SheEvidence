@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import Icon from "./Icon";
 import { useState } from "react";
 import { useT } from "../lib/i18n";

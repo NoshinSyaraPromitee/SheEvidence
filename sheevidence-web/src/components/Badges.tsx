@@ -1,4 +1,3 @@
-import { Check, Sparkles, X } from "lucide-react";
 import Icon from "./Icon";
 import { useT } from "../lib/i18n";
 import type { DatePrecision, ReviewStatus } from "../lib/types";

@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import Icon from "./Icon";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";

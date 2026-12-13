@@ -1,37 +1,52 @@
 import { useState, type FormEvent } from "react";
 import { Navigate } from "react-router";
+import { ErrorNote } from "../components/ErrorState";
 import { useAuth } from "../lib/auth";
 import { USE_MOCK } from "../lib/config";
 import { errorMessage } from "../lib/errors";
 import { useT } from "../lib/i18n";
+import { useUi } from "../lib/uiText";
 
 export default function Login() {
   const { t } = useT();
-  const { user, signIn, signUp, signInDemo } = useAuth();
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const ui = useUi();
+  const { user, signIn, signUp, signInDemo, requestPasswordReset } = useAuth();
+  const [mode, setMode] = useState<"in" | "up" | "forgot">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
 
   if (user) return <Navigate to="/incidents" replace />;
 
+  function switchTo(m: "in" | "up" | "forgot") {
+    setMode(m);
+    setErr(null);
+    setInfo(null);
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
-    setMsg(null);
+    setErr(null);
+    setInfo(null);
     if (USE_MOCK) {
       signInDemo(email.trim());
       return;
     }
     setBusy(true);
     try {
-      if (mode === "in") await signIn(email.trim(), password);
-      else {
+      if (mode === "forgot") {
+        await requestPasswordReset(email.trim());
+        setInfo(ui("linkSent"));
+      } else if (mode === "in") {
+        await signIn(email.trim(), password);
+      } else {
         const { needsConfirm } = await signUp(email.trim(), password);
-        if (needsConfirm) setMsg(t("checkEmail"));
+        if (needsConfirm) setInfo(t("checkEmail"));
       }
-    } catch (err) {
-      setMsg(errorMessage(err));
+    } catch (error) {
+      setErr(errorMessage(error));
     } finally {
       setBusy(false);
     }
@@ -41,8 +56,8 @@ export default function Login() {
     <div className="mx-auto mt-8 max-w-sm">
       <div className="card space-y-5">
         <div>
-          <h1 className="text-2xl font-bold text-violet-800">{t("appName")}</h1>
-          <p className="mt-1 text-sm text-slate-600">{t("tagline")}</p>
+          <h1 className="text-2xl font-bold text-violet-800">{mode === "forgot" ? ui("forgotTitle") : t("appName")}</h1>
+          {mode === "forgot" && <p className="mt-1 text-sm text-slate-600">{ui("forgotHint")}</p>}
         </div>
         <form onSubmit={submit} className="space-y-4">
           <div>
@@ -53,12 +68,13 @@ export default function Login() {
               className="input"
               autoComplete="email"
               required={!USE_MOCK}
+              maxLength={254}
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          {(
+          {mode !== "forgot" && (
             <div>
               <label className="label" htmlFor="password">{t("password")}</label>
               <input
@@ -67,25 +83,30 @@ export default function Login() {
                 className="input"
                 autoComplete={mode === "in" ? "current-password" : "new-password"}
                 minLength={8}
+                maxLength={128}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
           )}
-          {msg && <p role="alert" className="rounded-lg bg-slate-100 p-3 text-sm">{msg}</p>}
+          {err && <ErrorNote>{err}</ErrorNote>}
+          {info && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{info}</p>}
           <button className="btn-primary w-full" disabled={busy}>
-            {mode === "in" ? t("signIn") : t("signUp")}
+            {busy ? t("loading") : mode === "forgot" ? ui("sendLink") : mode === "in" ? t("signIn") : t("signUp")}
           </button>
         </form>
         {!USE_MOCK && (
-          <button
-            type="button"
-            className="w-full text-sm text-violet-700 underline"
-            onClick={() => setMode(mode === "in" ? "up" : "in")}
-          >
-            {mode === "in" ? t("noAccount") : t("haveAccount")}
-          </button>
+          <div className="flex flex-col items-center gap-2 text-sm">
+            {mode === "in" && (
+              <button type="button" className="text-violet-700 underline" onClick={() => switchTo("forgot")}>
+                {ui("forgot")}
+              </button>
+            )}
+            <button type="button" className="text-violet-700 underline" onClick={() => switchTo(mode === "in" ? "up" : "in")}>
+              {mode === "in" ? t("noAccount") : mode === "up" ? t("haveAccount") : ui("backToSignIn")}
+            </button>
+          </div>
         )}
       </div>
     </div>
