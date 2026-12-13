@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Navigate } from "react-router";
 import { ErrorNote } from "../components/ErrorState";
+import { Splash } from "../components/Loading";
 import { useAuth } from "../lib/auth";
 import { USE_MOCK } from "../lib/config";
 import { errorMessage } from "../lib/errors";
@@ -10,15 +11,28 @@ import { useUi } from "../lib/uiText";
 export default function Login() {
   const { t } = useT();
   const ui = useUi();
-  const { user, signIn, signUp, signInDemo, requestPasswordReset } = useAuth();
+  const { user, signIn, signUp, signInDemo, requestPasswordReset, startDemo } = useAuth();
   const [mode, setMode] = useState<"in" | "up" | "forgot">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [demoBusy, setDemoBusy] = useState(false);
 
   if (user) return <Navigate to="/incidents" replace />;
+
+  async function demo() {
+    setErr(null);
+    setInfo(null);
+    setDemoBusy(true);
+    try {
+      await startDemo();
+    } catch (error) {
+      setErr(errorMessage(error));
+      setDemoBusy(false);
+    }
+  }
 
   function switchTo(m: "in" | "up" | "forgot") {
     setMode(m);
@@ -53,7 +67,17 @@ export default function Login() {
   }
 
   return (
-    <div className="mx-auto mt-8 max-w-sm">
+    <div className="mx-auto mt-8 max-w-sm space-y-4">
+      {demoBusy && <Splash label={ui("demoStarting")} />}
+      {mode !== "forgot" && (
+        <div className="card space-y-3 text-center">
+          <button type="button" className="btn-primary w-full py-3 text-base" onClick={demo} disabled={demoBusy}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+            {ui("demoButton")}
+          </button>
+          <p className="text-sm text-slate-600">{ui("demoHint")}</p>
+        </div>
+      )}
       <div className="card space-y-5">
         <div>
           <h1 className="text-2xl font-bold text-violet-800">{mode === "forgot" ? ui("forgotTitle") : t("appName")}</h1>

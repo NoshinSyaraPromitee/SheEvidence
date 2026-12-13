@@ -1,58 +1,37 @@
 import { useId } from "react";
 
-// The brand mark: a crescent moon cradling a small living flame, with two sparks.
+// The brand mark: a small sprout in a meadow under a soft morning sun (by night: under the moon).
+// Colours come from CSS variables in index.css, so the mark follows the day/night theme.
 // (File keeps its old name so existing imports keep working.)
 export default function Blossom({ className = "" }: { className?: string }) {
   const id = useId().replace(/:/g, "");
   return (
     <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
       <defs>
-        <radialGradient id={`${id}-halo`} cx="58%" cy="46%" r="50%">
-          <stop offset="0%" stopColor="#e8fb57" stopOpacity="0.45" />
-          <stop offset="55%" stopColor="#b07cf0" stopOpacity="0.16" />
-          <stop offset="100%" stopColor="#b07cf0" stopOpacity="0" />
+        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" style={{ stopColor: "var(--logo-sky-top)" }} />
+          <stop offset="100%" style={{ stopColor: "var(--logo-sky-low)" }} />
+        </linearGradient>
+        <radialGradient id={`${id}-sun`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" style={{ stopColor: "var(--logo-sun-in)" }} />
+          <stop offset="100%" style={{ stopColor: "var(--logo-sun-out)" }} />
         </radialGradient>
-        <linearGradient id={`${id}-moon`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#f3ecff" />
-          <stop offset="55%" stopColor="#c7a6ff" />
-          <stop offset="100%" stopColor="#7e4fd6" />
-        </linearGradient>
-        <linearGradient id={`${id}-flame`} x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" stopColor="#ffc23d" />
-          <stop offset="55%" stopColor="#dcf648" />
-          <stop offset="100%" stopColor="#f7ffb0" />
-        </linearGradient>
-        <mask id={`${id}-cut`}>
-          <rect width="100" height="100" fill="#fff" />
-          <circle cx="63" cy="40" r="27" fill="#000" />
-        </mask>
-        <filter id={`${id}-glow`} x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="3.2" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
+        <clipPath id={`${id}-clip`}>
+          <circle cx="50" cy="50" r="46" />
+        </clipPath>
       </defs>
-
-      <circle cx="50" cy="50" r="48" fill={`url(#${id}-halo)`} />
-      <circle cx="47" cy="53" r="34" fill={`url(#${id}-moon)`} mask={`url(#${id}-cut)`} />
-
-      <g filter={`url(#${id}-glow)`}>
-        <path
-          className="mark-flame"
-          d="M62 30 C69 40 73 46 70.5 54 C68.5 60.5 59 61.5 55.5 55 C52 48.5 57 42 62 30 Z"
-          fill={`url(#${id}-flame)`}
-        />
-        <path
-          className="mark-flame"
-          d="M62.5 44 C65.5 48.5 66.5 51.5 64.8 54.5 C63.5 56.8 60.2 56.8 59.2 54.4 C58.2 51.8 60.4 48.6 62.5 44 Z"
-          fill="#fffbe2"
-        />
+      <g clipPath={`url(#${id}-clip)`}>
+        <rect width="100" height="100" fill={`url(#${id}-sky)`} />
+        <circle className="mark-sun" cx="70" cy="32" r="13" fill={`url(#${id}-sun)`} />
+        <path d="M0 72 C 25 62 55 66 100 60 L100 100 L0 100 Z" style={{ fill: "var(--logo-hill-far)" }} />
+        <path d="M0 82 C 30 74 65 80 100 74 L100 100 L0 100 Z" style={{ fill: "var(--logo-hill-near)" }} />
+        <g className="mark-sprout">
+          <path d="M44 84 C 44 72 45 64 46 56" strokeWidth="3.2" fill="none" strokeLinecap="round" style={{ stroke: "var(--logo-stem)" }} />
+          <path d="M46 62 C 34 60 28 50 30 44 C 40 44 46 52 46 62 Z" fill="#3e9172" />
+          <path d="M46 58 C 54 50 64 50 68 54 C 64 62 54 64 46 58 Z" fill="#5ea88a" />
+        </g>
       </g>
-
-      <path className="mark-spark" d="M84 18 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6 Z" fill="#fff6a6" />
-      <path className="mark-spark mark-spark-late" d="M24 20 l1 2.8 2.8 1 -2.8 1 -1 2.8 -1 -2.8 -2.8 -1 2.8 -1 Z" fill="#e9dcff" />
+      <circle cx="50" cy="50" r="46" fill="none" strokeOpacity="0.3" strokeWidth="2" style={{ stroke: "var(--logo-stem)" }} />
     </svg>
   );
 }

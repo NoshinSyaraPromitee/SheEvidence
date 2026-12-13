@@ -76,7 +76,7 @@ function OcrCard({ ev, art, focusQuote }: { ev: EvidenceItem; art: OcrArtifact; 
           <figcaption className="text-xs font-medium text-slate-500">{t("original")}</figcaption>
           <div className="flex min-h-64 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
             {!url ? (
-              <span className="text-sm text-slate-500">{t("loading")}</span>
+              <Loading compact />
             ) : ev.mime.startsWith("image/") ? (
               <img src={url} alt={ev.original_filename} className="max-h-[28rem] object-contain" />
             ) : (

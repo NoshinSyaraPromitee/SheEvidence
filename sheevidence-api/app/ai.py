@@ -101,7 +101,16 @@ def draft_timeline(texts: dict[str, str]) -> dict:
             raise RuntimeError("The AI answer was not valid JSON. Please try again.") from e
         candidates = parsed.get("events") or []
         summary = str(parsed.get("summary") or "")
+    return _finish(candidates, summary, texts)
 
+
+def sample_timeline(texts: dict[str, str]) -> dict:
+    """Timeline for the demo account's sample record: same checks, no AI call (no cost, instant)."""
+    candidates, summary = _demo_events(texts)
+    return _finish(candidates, summary, texts)
+
+
+def _finish(candidates: list, summary: str, texts: dict[str, str]) -> dict:
     drafted = []
     for c in candidates:
         if not isinstance(c, dict):

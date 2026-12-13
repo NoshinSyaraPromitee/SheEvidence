@@ -1,42 +1,90 @@
 @import "tailwindcss";
 
-/* Night-sky theme: deep violet sky, golden stars, glowing yellow flame accents
-   (matches the "Glowing Girl Levitation" loading animation).
-   Palettes are remapped so every screen is reskinned at once:
-   - white  = card/surface colour (dark glass)
-   - slate  = neutrals, inverted (50 = darkest, 900 = brightest text)
-   - violet = 50-300 purple tints, 400-950 flame yellow (buttons, links, headings)
-   The moving stars are drawn by components/Starfield.tsx. */
+/* Meadow theme: a clear morning sky, drifting clouds, grass moving in the wind and small flowers,
+   all under a soft white veil (components/Meadow.tsx). Colours are chosen to feel safe and steady:
+   - white  = frosted card surface
+   - slate  = calm grey-green neutrals (dark text on light surfaces)
+   - violet = the app's accent, remapped to a deep, quiet sage-teal (buttons, links, headings)
+   Text colours pass WCAG AA on the cards and on the veiled background. */
 @theme {
   --font-sans: "Times New Roman", Tinos, Kalpurush, "Noto Sans Bengali", serif;
 
   --color-snow: #ffffff;
-  --color-white: rgb(30 15 56 / 0.86);
-  --color-night: #0c0519;
+  --color-white: rgb(255 255 255 / 0.86);
+  --color-night: #10302a;
 
-  --color-slate-50: #140a28;
-  --color-slate-100: #24133f;
-  --color-slate-200: #3a2360;
-  --color-slate-300: #563a86;
-  --color-slate-400: #9a86bf;
-  --color-slate-500: #bcaedb;
-  --color-slate-600: #cdc2e6;
-  --color-slate-700: #ddd5f0;
-  --color-slate-800: #ece7f8;
-  --color-slate-900: #f8f4ff;
+  --color-slate-50: #f6faf8;
+  --color-slate-100: #edf4f1;
+  --color-slate-200: #dae6e1;
+  --color-slate-300: #c1d3cc;
+  --color-slate-400: #6c847c;
+  --color-slate-500: #4b6159;
+  --color-slate-600: #455b54;
+  --color-slate-700: #344841;
+  --color-slate-800: #24352f;
+  --color-slate-900: #172520;
+  --color-slate-950: #0c1612;
+
+  --color-violet-50: #eef7f3;
+  --color-violet-100: #dcefe6;
+  --color-violet-200: #c0e1d1;
+  --color-violet-300: #9bcdb5;
+  --color-violet-400: #5ea88a;
+  --color-violet-500: #3e9172;
+  --color-violet-600: #2f7c61;
+  --color-violet-700: #246650;
+  --color-violet-800: #1d5441;
+  --color-violet-900: #174434;
+  --color-violet-950: #0e2c22;
+}
+
+:root {
+  --btn-grad: linear-gradient(135deg, #246650 0%, #2a6b74 100%);
+  --card-shadow: 0 18px 40px -26px rgb(30 70 55 / 0.45), 0 1px 0 rgb(255 255 255 / 0.9) inset;
+  --card-border: rgb(255 255 255 / 0.8);
+  --halo: 255 255 255;
+  --calm: 0;
+  --logo-sky-top: #a9d6f1;
+  --logo-sky-low: #eef6ec;
+  --logo-sun-in: #fff4c4;
+  --logo-sun-out: #ffc95c;
+  --logo-hill-far: #9fcb86;
+  --logo-hill-near: #6aa656;
+  --logo-stem: #246650;
+}
+
+/* ---------- Night theme: deep blue sky, moonlit mint accents, light text on dark glass ----------
+   Screen only: printing and "Save as PDF" always use the light colours. */
+@media screen {
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background-color: #0a1433;
+  --color-white: rgb(14 24 48 / 0.8);
+  --color-night: #050a1f;
+
+  --color-slate-50: #0a1226;
+  --color-slate-100: #111b33;
+  --color-slate-200: #1c2945;
+  --color-slate-300: #2b3b5c;
+  --color-slate-400: #8f9ec0;
+  --color-slate-500: #a9b6d2;
+  --color-slate-600: #bfc9df;
+  --color-slate-700: #d2daeb;
+  --color-slate-800: #e3e8f3;
+  --color-slate-900: #f1f4fa;
   --color-slate-950: #ffffff;
 
-  --color-violet-50: #2a1650;
-  --color-violet-100: #351c64;
-  --color-violet-200: #4f3089;
-  --color-violet-300: #6f48b0;
-  --color-violet-400: #b8e23f;
-  --color-violet-500: #cdef42;
-  --color-violet-600: #dcf648;
-  --color-violet-700: #e8fb57;
-  --color-violet-800: #f4ff8f;
-  --color-violet-900: #f6f0b9;
-  --color-violet-950: #fffbe2;
+  --color-violet-50: #13233c;
+  --color-violet-100: #183048;
+  --color-violet-200: #21405c;
+  --color-violet-300: #3a6182;
+  --color-violet-400: #7fcbb4;
+  --color-violet-500: #95d8c4;
+  --color-violet-600: #a9e2d1;
+  --color-violet-700: #bdeadc;
+  --color-violet-800: #cff1e6;
+  --color-violet-900: #e0f7ef;
+  --color-violet-950: #f0fbf7;
 
   --color-red-50: #3b0f27;
   --color-red-100: #4b1532;
@@ -44,48 +92,45 @@
   --color-red-700: #ff93ac;
   --color-red-800: #ffa8bc;
   --color-red-900: #ffc6d3;
-
   --color-amber-50: #3a2a0b;
   --color-amber-100: #4a360e;
   --color-amber-300: #a98322;
   --color-amber-900: #ffe08c;
-
   --color-emerald-50: #0e2e25;
   --color-emerald-100: #133b2f;
   --color-emerald-200: #1e5a46;
   --color-emerald-700: #74e8bb;
   --color-emerald-800: #8cf0c8;
   --color-emerald-900: #aef5d6;
-
   --color-sky-50: #10244a;
   --color-sky-100: #152d58;
   --color-sky-200: #21467a;
   --color-sky-900: #aed9ff;
   --color-sky-950: #d4ecff;
-
   --color-yellow-50: #3a300a;
   --color-yellow-200: #5d4c0c;
   --color-yellow-300: #c9a92a;
   --color-yellow-900: #fff2a3;
-}
 
-/* Night defaults for the bits the calmer moods change (see "Calm" below). */
-:root {
-  --btn-grad: linear-gradient(135deg, #f7ff92 0%, #dcf648 45%, #ffcf45 100%);
-  --btn-glow: 220 246 72;
-  --h1-glow: rgb(232 251 87 / 0.25);
-  --card-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(205 239 66 / 0.04) inset;
+  --btn-grad: linear-gradient(135deg, #2f7c61 0%, #2f6f8a 100%);
+  --card-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.75), 0 1px 0 rgb(255 255 255 / 0.06) inset;
+  --card-border: rgb(150 175 230 / 0.18);
+  --halo: 6 12 32;
+  --logo-sky-top: #070d26;
+  --logo-sky-low: #24335c;
+  --logo-sun-in: #ffffff;
+  --logo-sun-out: #dfe3f5;
+  --logo-hill-far: #1f3d44;
+  --logo-hill-near: #15302c;
+  --logo-stem: #a9e2d1;
+}
+html[data-theme="dark"] select option { background: #111b33; color: #f1f4fa; }
 }
 
 html {
   -webkit-text-size-adjust: 100%;
-  color-scheme: dark;
-  background-color: #0c0519;
-  background-image:
-    radial-gradient(ellipse 90% 55% at 50% 110%, rgb(170 80 230 / 0.55), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 50% 100%, rgb(225 255 90 / 0.10), transparent 70%),
-    linear-gradient(180deg, #07030f 0%, #180933 38%, #3a1366 78%, #5d1f8f 100%);
-  background-attachment: fixed;
+  color-scheme: light;
+  background-color: #cfe8f5;
   min-height: 100%;
 }
 body {
@@ -95,16 +140,15 @@ body {
   min-height: 100dvh;
 }
 
-/* Brand mark: the flame flickers, the sparks glint. */
-@keyframes flicker {
-  0%, 100% { transform: scale(1, 1) rotate(0deg); }
-  30% { transform: scale(0.95, 1.05) rotate(-2deg); }
-  60% { transform: scale(1.03, 0.97) rotate(1.5deg); }
-}
-@keyframes glint { 0%, 100% { opacity: 0.35; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.15); } }
-.mark-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.9s ease-in-out infinite; }
-.mark-spark { transform-box: fill-box; transform-origin: center; animation: glint 2.6s ease-in-out infinite; }
-.mark-spark-late { animation-delay: 1.3s; }
+/* Brand mark: the sun breathes, the sprout sways. */
+@keyframes sun-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes sprout-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.mark-sun { transform-box: fill-box; transform-origin: center; animation: sun-breathe 4.5s ease-in-out infinite; }
+.mark-sprout { transform-box: fill-box; transform-origin: 50% 100%; animation: sprout-sway 5s ease-in-out infinite; }
+
+/* Clouds drift slowly across the sky. */
+@keyframes cloud-drift { from { transform: translateX(-340px); } to { transform: translateX(calc(100vw + 40px)); } }
+.cloud { position: absolute; left: 0; animation: cloud-drift linear infinite; will-change: transform; }
 
 /* Each language gets its own face. Kalpurush loads from index.html; Nastaliq, Tinos and Noto Bengali are self-hosted. */
 html:lang(bn) body { font-family: Kalpurush, "Noto Sans Bengali", "Times New Roman", Tinos, serif; line-height: 1.75; }
@@ -122,272 +166,53 @@ input:not([type="date"]), textarea { unicode-bidi: plaintext; }
 main { overflow-wrap: break-word; }
 
 h1, h2, h3 { letter-spacing: -0.01em; line-height: 1.25; }
-h1 { text-shadow: 0 0 22px var(--h1-glow); }
 html:lang(ur) h1, html:lang(ur) h2, html:lang(ur) h3 { line-height: 1.9; }
+/* Text that sits straight on the meadow (outside a card) gets a soft white halo, so it stays readable over grass and clouds. */
+main :is(h1, h2, h3, p, li, span, label, a):not(.card *, button *, .btn-primary, .btn-primary *) {
+  text-shadow: 0 0 2px rgb(var(--halo) / 1), 0 0 4px rgb(var(--halo) / 0.95), 0 0 10px rgb(var(--halo) / 0.9), 0 0 18px rgb(var(--halo) / 0.75);
+}
 :focus-visible { @apply outline-2 outline-offset-2 outline-violet-600; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--color-violet-600); }
 ::selection { @apply bg-violet-200 text-violet-950; }
-select option { background: #1e0f38; color: #f8f4ff; }
-input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) sepia(1) saturate(4) hue-rotate(20deg); }
 
-/* Icons (lucide-react) sit on the text line and take the text colour. */
+/* Icons sit on the text line and take the text colour. */
 .ico { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.17em; flex-shrink: 0; }
 
 @utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
-/* Primary = the flame: yellow-green to gold, dark text, soft glow. */
+/* Primary: deep sage into calm teal, white text. */
 @utility btn-primary {
-  @apply btn text-night;
+  @apply btn text-snow;
   background-image: var(--btn-grad);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15) inset, 0 8px 26px -8px rgb(var(--btn-glow) / 0.65);
-  &:hover:not(:disabled) { filter: brightness(1.06); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2) inset, 0 10px 32px -6px rgb(var(--btn-glow) / 0.8); }
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 8px 22px -10px rgb(36 102 80 / 0.7);
+  &:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 1px 0 rgb(255 255 255 / 0.3) inset, 0 10px 26px -8px rgb(36 102 80 / 0.75); }
 }
-@utility btn-ghost { @apply btn border border-violet-300/60 bg-white text-violet-900 hover:border-violet-500 hover:bg-violet-50; }
+@utility btn-ghost { @apply btn border border-violet-300 bg-white text-violet-900 hover:border-violet-500 hover:bg-violet-50; }
 @utility btn-danger { @apply btn bg-rose-700 text-snow hover:bg-rose-800; }
 @utility card {
-  @apply rounded-[22px] border border-slate-200 bg-white p-5 sm:p-6;
-  backdrop-filter: blur(10px);
+  @apply rounded-[22px] border bg-white p-5 sm:p-6;
+  border-color: var(--card-border);
+  backdrop-filter: blur(12px) saturate(1.1);
   box-shadow: var(--card-shadow);
 }
-@utility input { @apply w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-violet-600 focus:ring-4 focus:ring-violet-600/20 focus:outline-none; }
+@utility input { @apply w-full rounded-xl border border-slate-300 bg-slate-50/90 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-500 focus:border-violet-600 focus:ring-4 focus:ring-violet-600/20 focus:outline-none; }
 @utility label { @apply mb-1 block text-sm font-semibold text-slate-700; }
-
-/* ---------- Calm: the app gets softer as she moves through a record ----------
-   Pages call useCalm(0..1) from lib/calm.ts. That sets --calm on <html> and data-mood:
-   night (start) -> dawn (deep sage glass, peach accents) -> day (pastel green and peach, light cards).
-   The colours below are registered so they glide from one mood to the next. */
-@property --color-white { syntax: "<color>"; inherits: true; initial-value: rgb(30 15 56 / 0.86); }
-@property --color-slate-50 { syntax: "<color>"; inherits: true; initial-value: #140a28; }
-@property --color-slate-100 { syntax: "<color>"; inherits: true; initial-value: #24133f; }
-@property --color-slate-200 { syntax: "<color>"; inherits: true; initial-value: #3a2360; }
-@property --color-slate-300 { syntax: "<color>"; inherits: true; initial-value: #563a86; }
-@property --color-slate-400 { syntax: "<color>"; inherits: true; initial-value: #9a86bf; }
-@property --color-slate-500 { syntax: "<color>"; inherits: true; initial-value: #bcaedb; }
-@property --color-slate-600 { syntax: "<color>"; inherits: true; initial-value: #cdc2e6; }
-@property --color-slate-700 { syntax: "<color>"; inherits: true; initial-value: #ddd5f0; }
-@property --color-slate-800 { syntax: "<color>"; inherits: true; initial-value: #ece7f8; }
-@property --color-slate-900 { syntax: "<color>"; inherits: true; initial-value: #f8f4ff; }
-@property --color-slate-950 { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
-@property --color-violet-50 { syntax: "<color>"; inherits: true; initial-value: #2a1650; }
-@property --color-violet-100 { syntax: "<color>"; inherits: true; initial-value: #351c64; }
-@property --color-violet-200 { syntax: "<color>"; inherits: true; initial-value: #4f3089; }
-@property --color-violet-300 { syntax: "<color>"; inherits: true; initial-value: #6f48b0; }
-@property --color-violet-400 { syntax: "<color>"; inherits: true; initial-value: #b8e23f; }
-@property --color-violet-500 { syntax: "<color>"; inherits: true; initial-value: #cdef42; }
-@property --color-violet-600 { syntax: "<color>"; inherits: true; initial-value: #dcf648; }
-@property --color-violet-700 { syntax: "<color>"; inherits: true; initial-value: #e8fb57; }
-@property --color-violet-800 { syntax: "<color>"; inherits: true; initial-value: #f4ff8f; }
-@property --color-violet-900 { syntax: "<color>"; inherits: true; initial-value: #f6f0b9; }
-@property --color-violet-950 { syntax: "<color>"; inherits: true; initial-value: #fffbe2; }
-@property --color-red-50 { syntax: "<color>"; inherits: true; initial-value: #3b0f27; }
-@property --color-red-100 { syntax: "<color>"; inherits: true; initial-value: #4b1532; }
-@property --color-red-200 { syntax: "<color>"; inherits: true; initial-value: #6d1f45; }
-@property --color-red-700 { syntax: "<color>"; inherits: true; initial-value: #ff93ac; }
-@property --color-red-800 { syntax: "<color>"; inherits: true; initial-value: #ffa8bc; }
-@property --color-red-900 { syntax: "<color>"; inherits: true; initial-value: #ffc6d3; }
-@property --color-amber-50 { syntax: "<color>"; inherits: true; initial-value: #3a2a0b; }
-@property --color-amber-100 { syntax: "<color>"; inherits: true; initial-value: #4a360e; }
-@property --color-amber-300 { syntax: "<color>"; inherits: true; initial-value: #a98322; }
-@property --color-amber-900 { syntax: "<color>"; inherits: true; initial-value: #ffe08c; }
-@property --color-emerald-50 { syntax: "<color>"; inherits: true; initial-value: #0e2e25; }
-@property --color-emerald-100 { syntax: "<color>"; inherits: true; initial-value: #133b2f; }
-@property --color-emerald-200 { syntax: "<color>"; inherits: true; initial-value: #1e5a46; }
-@property --color-emerald-700 { syntax: "<color>"; inherits: true; initial-value: #74e8bb; }
-@property --color-emerald-800 { syntax: "<color>"; inherits: true; initial-value: #8cf0c8; }
-@property --color-emerald-900 { syntax: "<color>"; inherits: true; initial-value: #aef5d6; }
-@property --color-sky-50 { syntax: "<color>"; inherits: true; initial-value: #10244a; }
-@property --color-sky-100 { syntax: "<color>"; inherits: true; initial-value: #152d58; }
-@property --color-sky-200 { syntax: "<color>"; inherits: true; initial-value: #21467a; }
-@property --color-sky-900 { syntax: "<color>"; inherits: true; initial-value: #aed9ff; }
-@property --color-sky-950 { syntax: "<color>"; inherits: true; initial-value: #d4ecff; }
-@property --color-yellow-50 { syntax: "<color>"; inherits: true; initial-value: #3a300a; }
-@property --color-yellow-200 { syntax: "<color>"; inherits: true; initial-value: #5d4c0c; }
-@property --color-yellow-300 { syntax: "<color>"; inherits: true; initial-value: #c9a92a; }
-@property --color-yellow-900 { syntax: "<color>"; inherits: true; initial-value: #fff2a3; }
-
-:root { --calm: 0; }
-html {
-  transition:
-    --color-white 1.4s ease,
-    --color-slate-50 1.4s ease,
-    --color-slate-100 1.4s ease,
-    --color-slate-200 1.4s ease,
-    --color-slate-300 1.4s ease,
-    --color-slate-400 1.4s ease,
-    --color-slate-500 1.4s ease,
-    --color-slate-600 1.4s ease,
-    --color-slate-700 1.4s ease,
-    --color-slate-800 1.4s ease,
-    --color-slate-900 1.4s ease,
-    --color-slate-950 1.4s ease,
-    --color-violet-50 1.4s ease,
-    --color-violet-100 1.4s ease,
-    --color-violet-200 1.4s ease,
-    --color-violet-300 1.4s ease,
-    --color-violet-400 1.4s ease,
-    --color-violet-500 1.4s ease,
-    --color-violet-600 1.4s ease,
-    --color-violet-700 1.4s ease,
-    --color-violet-800 1.4s ease,
-    --color-violet-900 1.4s ease,
-    --color-violet-950 1.4s ease,
-    --color-red-50 1.4s ease,
-    --color-red-100 1.4s ease,
-    --color-red-200 1.4s ease,
-    --color-red-700 1.4s ease,
-    --color-red-800 1.4s ease,
-    --color-red-900 1.4s ease,
-    --color-amber-50 1.4s ease,
-    --color-amber-100 1.4s ease,
-    --color-amber-300 1.4s ease,
-    --color-amber-900 1.4s ease,
-    --color-emerald-50 1.4s ease,
-    --color-emerald-100 1.4s ease,
-    --color-emerald-200 1.4s ease,
-    --color-emerald-700 1.4s ease,
-    --color-emerald-800 1.4s ease,
-    --color-emerald-900 1.4s ease,
-    --color-sky-50 1.4s ease,
-    --color-sky-100 1.4s ease,
-    --color-sky-200 1.4s ease,
-    --color-sky-900 1.4s ease,
-    --color-sky-950 1.4s ease,
-    --color-yellow-50 1.4s ease,
-    --color-yellow-200 1.4s ease,
-    --color-yellow-300 1.4s ease,
-    --color-yellow-900 1.4s ease;
-}
-
-@media screen {
-  html[data-mood="dawn"] {
-    --color-white: rgb(16 40 37 / 0.84);
-    --color-slate-50: #0e2422;
-    --color-slate-100: #15322e;
-    --color-slate-200: #22483f;
-    --color-slate-300: #376454;
-    --color-slate-400: #8db3a2;
-    --color-slate-500: #b1cfc0;
-    --color-slate-600: #c5dccf;
-    --color-slate-700: #d7e8dd;
-    --color-slate-800: #e7f2ea;
-    --color-slate-900: #f4faf4;
-    --color-slate-950: #ffffff;
-    --color-violet-50: #1c3a33;
-    --color-violet-100: #22453a;
-    --color-violet-200: #326050;
-    --color-violet-300: #4b8069;
-    --color-violet-400: #f0b48a;
-    --color-violet-500: #f4c29c;
-    --color-violet-600: #f7ceac;
-    --color-violet-700: #f9d8bb;
-    --color-violet-800: #fbe2cb;
-    --color-violet-900: #fdeadb;
-    --color-violet-950: #fff6ee;
-    --btn-grad: linear-gradient(135deg, #ffe3c8 0%, #f6c39b 50%, #b9e3c6 100%);
-    --btn-glow: 246 195 155;
-    --h1-glow: rgb(249 216 187 / 0.22);
-  }
-  html[data-mood="day"] {
-    --color-white: rgb(255 255 255 / 0.74);
-    --color-slate-50: #f4faf5;
-    --color-slate-100: #e6f2e9;
-    --color-slate-200: #d2e5d7;
-    --color-slate-300: #b6d1bd;
-    --color-slate-400: #7b9886;
-    --color-slate-500: #55705f;
-    --color-slate-600: #435a4c;
-    --color-slate-700: #32463a;
-    --color-slate-800: #23342a;
-    --color-slate-900: #16241c;
-    --color-slate-950: #0c1711;
-    --color-violet-50: #fff0e2;
-    --color-violet-100: #ffe5cf;
-    --color-violet-200: #fbd1b0;
-    --color-violet-300: #eeb187;
-    --color-violet-400: #6aa886;
-    --color-violet-500: #4f9872;
-    --color-violet-600: #3b8862;
-    --color-violet-700: #2e7352;
-    --color-violet-800: #245e43;
-    --color-violet-900: #1c4c36;
-    --color-violet-950: #123224;
-    --color-red-50: #fdf0ef;
-    --color-red-100: #fbe0de;
-    --color-red-200: #f5c4c0;
-    --color-red-700: #b42318;
-    --color-red-800: #912018;
-    --color-red-900: #7a1b14;
-    --color-amber-50: #fff7e6;
-    --color-amber-100: #fdeccb;
-    --color-amber-300: #efc46a;
-    --color-amber-900: #6b3d0c;
-    --color-emerald-50: #ecf8f1;
-    --color-emerald-100: #d5f0e1;
-    --color-emerald-200: #aedfc4;
-    --color-emerald-700: #1f7a52;
-    --color-emerald-800: #196444;
-    --color-emerald-900: #134f36;
-    --color-sky-50: #eef7fc;
-    --color-sky-100: #dcf0fa;
-    --color-sky-200: #b8e1f4;
-    --color-sky-900: #164e6b;
-    --color-sky-950: #0d3449;
-    --color-yellow-50: #fffbe8;
-    --color-yellow-200: #fbeaa0;
-    --color-yellow-300: #f3d55c;
-    --color-yellow-900: #6b4410;
-    --btn-grad: linear-gradient(135deg, #cdeed8 0%, #ffd9b8 100%);
-    --btn-glow: 236 170 120;
-    --h1-glow: transparent;
-    --card-shadow: 0 18px 40px -26px rgb(60 90 70 / 0.35);
-    color-scheme: light;
-  }
-  html[data-mood="day"] select option { background: #ffffff; color: #16241c; }
-  html[data-mood="day"] input[type="date"]::-webkit-calendar-picker-indicator { filter: none; }
-}
-
-/* The sky: dawn and day layers fade in on top of the night as --calm rises; the stars fade out. */
-.sky-layer { position: absolute; inset: 0; transition: opacity 1.6s ease; }
-.sky-dawn {
-  opacity: clamp(0, calc(var(--calm) * 2.2), 1);
-  background:
-    radial-gradient(ellipse 90% 50% at 50% 110%, rgb(246 178 130 / 0.55), transparent 70%),
-    radial-gradient(ellipse 70% 40% at 20% 0%, rgb(120 190 160 / 0.18), transparent 70%),
-    linear-gradient(180deg, #0b1b22 0%, #163a3a 40%, #2f5f55 75%, #7b8c6c 100%);
-}
-.sky-day {
-  opacity: clamp(0, calc((var(--calm) - 0.55) * 3), 1);
-  background:
-    radial-gradient(ellipse 80% 45% at 50% 105%, rgb(255 205 165 / 0.75), transparent 70%),
-    radial-gradient(ellipse 60% 45% at 85% 5%, rgb(196 236 206 / 0.8), transparent 70%),
-    linear-gradient(180deg, #e2f3e7 0%, #edf6e8 45%, #fbead8 85%, #ffdfc4 100%);
-}
-.starfield { opacity: clamp(0, calc(1 - var(--calm) * 1.25), 1); transition: opacity 1.6s ease; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-/* Printing / "Save as PDF": switch back to black text on white paper. */
+/* Printing / "Save as PDF": black text on white paper, no scenery (in either theme). */
 @media print {
   :root {
     --color-white: #ffffff;
-    --color-slate-50: #ffffff;
-    --color-slate-100: #f4f4f5;
-    --color-slate-200: #e4e4e7;
-    --color-slate-300: #d4d4d8;
-    --color-slate-400: #a1a1aa;
     --color-slate-500: #52525b;
     --color-slate-600: #3f3f46;
     --color-slate-700: #27272a;
     --color-slate-800: #18181b;
     --color-slate-900: #09090b;
-    --color-violet-700: #4c1d95;
-    --color-violet-800: #3b0764;
-    --color-violet-900: #2e1065;
   }
-  html { color-scheme: light; }
   html, body { background: #fff !important; }
-  h1 { text-shadow: none; }
+  * { text-shadow: none !important; }
   .card { backdrop-filter: none; box-shadow: none; }
   @page { margin: 16mm; }
 }

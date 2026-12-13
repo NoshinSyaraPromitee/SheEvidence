@@ -1,5 +1,6 @@
 import { ErrorNote } from "./ErrorState";
 import Icon from "./Icon";
+import Loading from "./Loading";
 import { useState } from "react";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
@@ -50,6 +51,7 @@ export default function GapPanel({ incident, onUpdated }: { incident: Incident; 
         </div>
         <button className="btn-ghost" onClick={check} disabled={busy}>{busy ? t("loading") : <><Icon name="spark" /> {t("gapCheck")}</>}</button>
       </div>
+      {busy && <Loading compact />}
       {err && <ErrorNote>{err}</ErrorNote>}
       {gaps?.length === 0 && <p className="text-sm text-emerald-800"><Icon name="check" /> {t("gapNone")}</p>}
       <ul className="space-y-3">

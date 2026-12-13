@@ -49,6 +49,12 @@ const en = {
   passwordSaved: "Password changed. You're signed in.",
   linkChecking: "Checking your link…",
   linkExpired: "This link has expired or was already used. Links work for 30 minutes. Ask for a new one.",
+  themeToNight: "Night mode",
+  themeToDay: "Day mode",
+  demoButton: "Try the demo",
+  demoHint: "For judges and visitors: opens your own private demo account with sample records. No sign-up. It is deleted after 24 hours.",
+  demoStarting: "Opening the demo…",
+  demoBanner: "You are using a demo account with made-up sample records. It is deleted after 24 hours.",
 };
 type UiKey = keyof typeof en;
 
@@ -100,6 +106,12 @@ const bn: Record<UiKey, string> = {
   passwordSaved: "পাসওয়ার্ড বদলেছে। আপনি ঢুকে গেছেন।",
   linkChecking: "লিংক যাচাই হচ্ছে…",
   linkExpired: "লিংকের মেয়াদ শেষ, অথবা আগেই ব্যবহার হয়েছে। লিংক ৩০ মিনিট কাজ করে। নতুন লিংক চান।",
+  themeToNight: "রাতের রং",
+  themeToDay: "দিনের রং",
+  demoButton: "ডেমো দেখুন",
+  demoHint: "বিচারক ও অতিথিদের জন্য: নমুনা রেকর্ডসহ আপনার নিজের একটি গোপন ডেমো অ্যাকাউন্ট খুলবে। সাইন-আপ লাগবে না। ২৪ ঘণ্টা পর মুছে যাবে।",
+  demoStarting: "ডেমো খোলা হচ্ছে…",
+  demoBanner: "আপনি একটি ডেমো অ্যাকাউন্ট ব্যবহার করছেন, এতে বানানো নমুনা রেকর্ড আছে। ২৪ ঘণ্টা পর এটি মুছে যাবে।",
 };
 
 const ur: Record<UiKey, string> = {
@@ -150,6 +162,12 @@ const ur: Record<UiKey, string> = {
   passwordSaved: "پاس ورڈ بدل گیا۔ آپ اندر آ گئی ہیں۔",
   linkChecking: "لنک چیک ہو رہا ہے…",
   linkExpired: "یہ لنک ختم ہو گیا یا پہلے استعمال ہو چکا ہے۔ لنک 30 منٹ چلتے ہیں۔ نیا لنک منگوائیں۔",
+  themeToNight: "رات کے رنگ",
+  themeToDay: "دن کے رنگ",
+  demoButton: "ڈیمو دیکھیں",
+  demoHint: "ججوں اور مہمانوں کے لیے: نمونہ ریکارڈ کے ساتھ آپ کا اپنا نجی ڈیمو اکاؤنٹ کھلے گا۔ سائن اپ کی ضرورت نہیں۔ 24 گھنٹے بعد مٹ جائے گا۔",
+  demoStarting: "ڈیمو کھل رہا ہے…",
+  demoBanner: "آپ ڈیمو اکاؤنٹ استعمال کر رہی ہیں جس میں بنائے گئے نمونہ ریکارڈ ہیں۔ یہ 24 گھنٹے بعد مٹ جائے گا۔",
 };
 
 const dicts: Record<Lang, Record<UiKey, string>> = { en, bn, ur };

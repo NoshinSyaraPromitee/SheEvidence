@@ -185,3 +185,16 @@ begin
     execute 'alter default privileges in schema public revoke all on tables from anon, authenticated';
   end if;
 end $$;
+
+-- ---- Demo accounts (same as migrations/003_demo_accounts.sql) ----
+create table if not exists demo_accounts (
+  user_id uuid primary key,
+  created_at timestamptz not null default now()
+);
+create index if not exists demo_accounts_created on demo_accounts(created_at);
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    execute 'revoke all on demo_accounts from anon, authenticated';
+  end if;
+end $$;

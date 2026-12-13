@@ -10,10 +10,13 @@ import Blossom from "./Blossom";
 import LanguageSelect from "./LanguageSelect";
 import LockScreen from "./LockScreen";
 import QuickExit from "./QuickExit";
+import ThemeToggle from "./ThemeToggle";
+import { useUi } from "../lib/uiText";
 
 export default function Layout() {
   const { t } = useT();
-  const { user, signOut } = useAuth();
+  const { user, signOut, isDemo } = useAuth();
+  const ui = useUi();
   const { settings, locked, lock, notify } = useSafety();
   const nav = useNavigate();
   const [due, setDue] = useState(0);
@@ -44,7 +47,7 @@ export default function Layout() {
     <div className="flex min-h-dvh flex-col">
       <OfflineBanner />
       {settings.showQuickExit && <QuickExit />}
-      <header className="rounded-b-[28px] border-b border-violet-100 bg-white shadow-[0_12px_30px_-24px_rgb(0_0_0/0.9)] backdrop-blur-md print:hidden">
+      <header className="rounded-b-[28px] border-b border-slate-200/70 bg-white shadow-[0_14px_34px_-26px_rgb(30_70_55/0.5)] backdrop-blur-md print:hidden">
         <div className="mx-auto max-w-5xl px-4 py-3">
           <div className="flex flex-wrap items-center gap-2 sm:pe-36">
             <Link to="/incidents" className="me-2 flex items-center gap-2 rounded-full">
@@ -55,6 +58,7 @@ export default function Layout() {
               {user && settings.lockEnabled && settings.pinHash && (
                 <button type="button" className="btn-ghost px-3 py-1.5" onClick={lock}><Icon name="lock" /> {t("lockNow")}</button>
               )}
+              <ThemeToggle />
               <LanguageSelect />
               {user && (
                 <button
@@ -82,6 +86,9 @@ export default function Layout() {
           )}
         </div>
       </header>
+      {user && isDemo && (
+        <div className="mx-auto mt-4 w-full max-w-5xl px-4 print:hidden"><p role="status" className="rounded-2xl bg-sky-50 px-4 py-2 text-center text-sm text-sky-950 ring-1 ring-sky-200">{ui("demoBanner")}</p></div>
+      )}
       {user && due > 0 && (
         <div className="mx-auto mt-4 w-full max-w-5xl px-4 print:hidden"><p className="rounded-full bg-violet-100 px-4 py-2 text-center text-sm text-violet-900">
           {t("dueNotes").replace("{n}", String(due))}{" "}
@@ -91,7 +98,7 @@ export default function Layout() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 pb-28 sm:pb-10">
         <Outlet />
       </main>
-      <footer className="py-4 text-center text-xs text-slate-500 print:hidden">{t("footer")}</footer>
+      <footer className="px-4 py-4 text-center print:hidden"><span className="inline-block rounded-full bg-white px-4 py-1.5 text-xs text-slate-600 backdrop-blur-sm">{t("footer")}</span></footer>
     </div>
   );
 }

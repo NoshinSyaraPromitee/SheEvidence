@@ -219,7 +219,7 @@ export default function IncidentDetail() {
             </li>
           ))}
         </ul>
-        {evidence.length > 0 && <p className="text-xs text-slate-500">{t("hashNote")}</p>}
+        {evidence.length > 0 && <p className="w-fit rounded-xl bg-white px-3 py-1.5 text-xs text-slate-600 backdrop-blur-sm">{t("hashNote")}</p>}
       </section>
 
       <section className="card flex flex-wrap items-center justify-between gap-3">

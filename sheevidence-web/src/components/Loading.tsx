@@ -17,14 +17,25 @@ function prefersReducedMotion() {
   }
 }
 
-function GlowingGirl({ fit }: { fit: Fit }) {
+function GlowingGirl() {
   const { RiveComponent } = useRive({
     src: SRC,
     stateMachines: "State Machine 1",
     autoplay: !prefersReducedMotion(),
-    layout: new Layout({ fit, alignment: Alignment.Center }),
+    layout: new Layout({ fit: Fit.Cover, alignment: Alignment.Center }),
   });
   return <RiveComponent aria-hidden="true" className="h-full w-full" />;
+}
+
+/** The glowing-girl animation in a soft, rounded frame. Used by every loading state in the app. */
+function RiveFrame({ className = "" }: { className?: string }) {
+  return (
+    <div
+      className={`aspect-video overflow-hidden rounded-[22px] bg-night ring-4 ring-white shadow-[0_22px_50px_-22px_rgb(30_70_55/0.55)] ${className}`}
+    >
+      <GlowingGirl />
+    </div>
+  );
 }
 
 // CC BY licence: the animation must be credited wherever it is shown.
@@ -40,8 +51,9 @@ export function AnimationCredit({ className = "" }: { className?: string }) {
   );
 }
 
-/** Inline loading state for a page or panel. Waits 250 ms so fast loads don't flash. */
-export default function Loading({ label }: { label?: string }) {
+/** Loading state for a page, a panel or an action (compact = smaller, for inside a card).
+ *  Waits 250 ms so fast loads don't flash. */
+export default function Loading({ label, compact = false }: { label?: string; compact?: boolean }) {
   const { t } = useT();
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -49,26 +61,20 @@ export default function Loading({ label }: { label?: string }) {
     return () => clearTimeout(id);
   }, []);
   return (
-    <div role="status" aria-live="polite" className="flex flex-col items-center gap-3 py-10">
-      {show && (
-        <div className="aspect-video w-full max-w-sm overflow-hidden rounded-[22px] bg-night ring-1 ring-violet-300/40 shadow-[0_0_48px_-12px_rgb(220_246_72/0.45)]">
-          <GlowingGirl fit={Fit.Cover} />
-        </div>
-      )}
-      <p className="text-sm text-slate-500">{label ?? t("loading")}</p>
+    <div role="status" aria-live="polite" className={`flex flex-col items-center gap-3 ${compact ? "py-3" : "py-10"}`}>
+      {show && <RiveFrame className={compact ? "w-48 rounded-2xl ring-2" : "w-full max-w-sm"} />}
+      <p className="rounded-full bg-white px-4 py-1 text-sm font-medium text-slate-700 backdrop-blur-sm">{label ?? t("loading")}</p>
     </div>
   );
 }
 
-/** Full-screen loading state: app start-up and AI processing. */
+/** Full-screen loading state: app start-up, checking sign-in and AI processing. The meadow stays visible behind it. */
 export function Splash({ label }: { label?: string }) {
   const { t } = useT();
   return (
-    <div role="status" aria-live="polite" className="fixed inset-0 z-[60] bg-night">
-      <GlowingGirl fit={Fit.Cover} />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 bg-linear-to-t from-night/90 to-transparent px-4 pt-16 pb-6 text-center">
-        <p className="text-lg font-semibold text-violet-800 [text-shadow:0_0_18px_rgb(232_251_87/0.6)]">{label ?? t("loading")}</p>
-      </div>
+    <div role="status" aria-live="polite" className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-5 bg-white/50 px-6 backdrop-blur-md">
+      <RiveFrame className="w-full max-w-xl" />
+      <p className="rounded-full bg-white px-5 py-2 text-lg font-semibold text-violet-900 shadow-sm backdrop-blur-sm">{label ?? t("loading")}</p>
     </div>
   );
 }

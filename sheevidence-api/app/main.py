@@ -838,6 +838,20 @@ async def submit_witness(
     return {"ok": True}
 
 
+# ---------------- demo account for judges ----------------
+@app.post("/api/public/demo")
+def demo_account(request: Request):
+    """Makes a fresh private demo account with sample records. Deleted after 24 hours."""
+    enforce(f"demo:{client_ip(request)}", 5, 3600)
+    enforce("demo:all", 300, 86400)  # overall cap per day, so nobody can flood Supabase with accounts
+    from .demo import create_demo_account
+
+    try:
+        return create_demo_account()
+    except Exception:
+        raise HTTPException(503, "The demo is not available right now. Please try again in a minute.")
+
+
 # ---------------- insights ----------------
 @app.post("/api/patterns")
 def patterns(user=Depends(limited("patterns", 20))):

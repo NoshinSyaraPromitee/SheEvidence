@@ -1,5 +1,6 @@
 import { ErrorNote } from "./ErrorState";
 import Icon from "./Icon";
+import Loading from "./Loading";
 import { useState } from "react";
 import { sha256File } from "../lib/hash";
 import { useT } from "../lib/i18n";
@@ -46,7 +47,7 @@ export default function VerifyTool({ known }: { known?: Known[] }) {
         <span className="label">{known ? t("verifyPickFile") : t("verifyStep2")}</span>
         <input type="file" className="text-sm" disabled={!manifest} onChange={(e) => e.target.files?.[0] && check(e.target.files[0])} />
       </label>
-      {busy && <p className="text-sm text-slate-500">{t("hashing")}</p>}
+      {busy && <Loading compact label={t("hashing")} />}
       {err && <ErrorNote>{err}</ErrorNote>}
       {result && (
         <div className={`rounded-lg p-3 text-sm ${result.match ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900"}`}>

@@ -1,5 +1,6 @@
 import { ErrorNote, ErrorState } from "../components/ErrorState";
 import Icon from "../components/Icon";
+import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { api } from "../lib/api";
@@ -41,6 +42,7 @@ export default function Patterns() {
         {busy ? t("loading") : <><Icon name="spark" /> {t("findPatterns")}</>}
       </button>
       {incidents.length < 2 && <p className="text-sm text-slate-500">{t("patternsNeedTwo")}</p>}
+      {busy && <Loading />}
       {err && <ErrorNote>{err}</ErrorNote>}
       {patterns?.length === 0 && <p className="card text-slate-600">{t("noPatterns")}</p>}
       <ul className="grid gap-3 sm:grid-cols-2">

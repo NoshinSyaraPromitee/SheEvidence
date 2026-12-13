@@ -137,6 +137,15 @@ ok(c.get(B + "/community/insights", headers=A))
 assert ok(c.post(B + "/scam-explain", headers=A, json={"text": "Urgent! Pay registration fee today only. Send NID on WhatsApp."}))
 ok(c.post(B + "/client-errors", json={"kind": "test", "message": "<x>", "path": "/t"}), 204)
 
+# --- demo account for judges: fresh private account with sample records ---
+demo = ok(c.post(B + "/public/demo"))
+D = {"Authorization": f"Bearer dev:{demo['email']}"}
+d_items = ok(c.get(B + "/incidents", headers=D))
+assert len(d_items) == 2 and all("(sample)" in i["title"] for i in d_items), d_items
+d_inc = next(i for i in d_items if i["category"] == "threats")
+assert len(ok(c.get(f"{B}/incidents/{d_inc['id']}/timeline", headers=D))["events"]) >= 3
+ok(c.get(f"{B}/incidents/{d_inc['id']}", headers=A), 404)  # other users still can't see it
+
 # --- size limit and rate limit ---
 ok(c.post(B + "/scam-explain", headers=A, content=b"{" + b" " * (1024 * 1024 + 10) + b"}", ), 413)
 codes = [c.post(B + "/patterns", headers=A).status_code for _ in range(25)]

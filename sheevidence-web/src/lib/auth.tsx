@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { USE_MOCK } from "./config";
+import { API_URL, USE_MOCK } from "./config";
+import { ApiError } from "./errors";
 import { supabase } from "./supabase";
 import type { User } from "./types";
 
@@ -13,7 +14,13 @@ interface Auth {
   /** Email a password-reset link. Its expiry (30 min) is set in Supabase: Email OTP expiration = 1800. */
   requestPasswordReset: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
+  /** One click for judges: a fresh private demo account with sample records (deleted after 24 hours). */
+  startDemo: () => Promise<void>;
+  /** True when the signed-in account is a demo account. */
+  isDemo: boolean;
 }
+
+export const DEMO_DOMAIN = "demo.sheevidence.example";
 
 const Ctx = createContext<Auth | null>(null);
 
@@ -50,6 +57,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value: Auth = {
     user,
     ready,
+    isDemo: !!user?.email.endsWith(`@${DEMO_DOMAIN}`),
+    async startDemo() {
+      if (USE_MOCK || !supabase) {
+        value.signInDemo(`judge@${DEMO_DOMAIN}`);
+        return;
+      }
+      let res: Response;
+      try {
+        res = await fetch(`${API_URL}/api/public/demo`, { method: "POST" });
+      } catch {
+        throw new ApiError(0, "network", "network");
+      }
+      if (!res.ok) throw new ApiError(res.status, "demo");
+      const { email, password } = (await res.json()) as { email: string; password: string };
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+    },
     async signIn(email, password) {
       if (!supabase) throw new Error("Supabase not configured");
       const { error } = await supabase.auth.signInWithPassword({ email, password });

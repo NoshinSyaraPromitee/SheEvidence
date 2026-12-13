@@ -31,7 +31,7 @@ export default function Incidents() {
     share_anonymized: false,
   });
 
-  // The form fills in -> the night sky starts to soften.
+  // The form fills in -> the morning sun grows a little warmer.
   const filled = [form.title.trim(), form.occurred_at, form.narrative.trim(), form.accounts.trim() || form.region_code].filter(Boolean).length;
   useCalm(showForm ? 0.05 + filled * 0.07 : 0);
 
@@ -62,8 +62,8 @@ export default function Incidents() {
   if (loadErr) return <ErrorState error={loadErr} />;
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-[28px] bg-violet-100 px-6 py-9 sm:px-10 sm:py-12">
-        <Blossom className="pointer-events-none absolute -end-10 -top-10 h-56 w-56 opacity-70 sm:h-72 sm:w-72" />
+      <section className="relative overflow-hidden rounded-[28px] bg-violet-100/90 backdrop-blur-sm px-6 py-9 sm:px-10 sm:py-12">
+        <Blossom className="pointer-events-none absolute -end-10 -top-10 h-56 w-56 opacity-35 sm:h-72 sm:w-72 sm:opacity-70" />
         <div className="relative max-w-xl">
           <h1 className="text-4xl font-bold text-violet-950 sm:text-5xl">{t("homeHeading")}</h1>
           <p className="mt-3 text-lg text-slate-700">{t("homeSub")}</p>

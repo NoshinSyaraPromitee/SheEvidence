@@ -14,7 +14,7 @@ interface Edge { from: string; to: string }
 
 const MONEY = /\b(taka|tk|bdt|money|payment|paid|send \d+|bkash|nagad|transfer\w*)\b|টাকা|বিকাশ|নগদ/i;
 const COLOR: Record<Kind, string> = {
-  incident: "#6d28d9",
+  incident: "#246650",
   event: "#0284c7",
   transaction: "#b45309",
   evidence: "#047857",
@@ -104,7 +104,7 @@ export default function Graph() {
             const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2, mx = (x1 + x2) / 2;
             return (
               <path key={i} d={`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`} fill="none"
-                stroke={linked(e) ? "#6d28d9" : "#cbd5e1"} strokeWidth={linked(e) ? 2.5 : 1.5} />
+                stroke={linked(e) ? "#246650" : "#cbd5e1"} strokeWidth={linked(e) ? 2.5 : 1.5} />
             );
           })}
           {graph.nodes.map((n) => {

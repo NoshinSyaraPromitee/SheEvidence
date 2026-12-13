@@ -77,6 +77,7 @@ export default function WitnessSubmit() {
       <button className="btn-primary" disabled={busy || (!statement.trim() && files.length === 0)}>
         {busy ? t("saving") : t("witnessSend")}
       </button>
+      {busy && <Loading compact label={t("saving")} />}
     </form>
   );
 }

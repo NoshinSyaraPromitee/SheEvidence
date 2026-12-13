@@ -77,6 +77,7 @@ export default function Report() {
         </label>
         <button className="btn-primary" onClick={exportPdf} disabled={busy}><Icon name="download" /> {t("exportPdf")}</button>
       </div>
+      {busy && <Loading compact />}
       <p className="text-sm text-slate-600 print:hidden">{t("onlyApproved")}</p>
       <GapPanel incident={inc} onUpdated={setInc} />
       {err && <ErrorNote>{err}</ErrorNote>}

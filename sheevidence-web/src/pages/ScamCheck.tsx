@@ -1,5 +1,6 @@
 import { ErrorNote } from "../components/ErrorState";
 import Icon from "../components/Icon";
+import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
@@ -62,6 +63,7 @@ export default function ScamCheck() {
           {busy ? t("loading") : <><Icon name="spark" /> {t("scamExplain")}</>}
         </button>
       </section>
+      {busy && <Loading />}
       {err && <ErrorNote>{err}</ErrorNote>}
       {findings?.length === 0 && <p className="card text-slate-600">{t("scamNone")}</p>}
       <ul className="space-y-3">
@@ -73,7 +75,7 @@ export default function ScamCheck() {
           </li>
         ))}
       </ul>
-      <p className="text-xs text-slate-500">{t("scamDisclaimer")}</p>
+      <p className="w-fit rounded-xl bg-white px-3 py-1.5 text-xs text-slate-600 backdrop-blur-sm">{t("scamDisclaimer")}</p>
     </div>
   );
 }
