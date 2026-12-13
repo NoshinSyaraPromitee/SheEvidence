@@ -60,7 +60,7 @@ export default function Report() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3 print:hidden">
-        <Link to={`/incidents/${id}/timeline`} className="text-sm text-violet-700 underline">← {t("timeline")}</Link>
+        <Link to={`/incidents/${id}/timeline`} className="text-sm text-violet-700 underline"><span className="flip-rtl">←</span> {t("timeline")}</Link>
         <label className="ms-auto flex items-center gap-2 text-sm">
           {t("jurisdiction")}
           <select className="input w-auto" value={country} onChange={(e) => setCountry(e.target.value as Country)}>
@@ -82,7 +82,7 @@ export default function Report() {
       <article className="card space-y-6 print:border-0 print:p-0 print:shadow-none">
         <header className="border-b border-slate-200 pb-4">
           <p className="text-xs font-semibold tracking-wide text-violet-700 uppercase">{t("confidential")}</p>
-          <h1 className="mt-1 text-2xl font-bold">{t("reportTitle")}: {inc.title}</h1>
+          <h1 className="mt-1 text-2xl font-bold">{t("reportTitle")}: <bdi>{inc.title}</bdi></h1>
           <dl className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
             <div><dt className="text-slate-500">Ref</dt><dd className="font-mono text-xs">{inc.id.slice(0, 8)}</dd></div>
             <div><dt className="text-slate-500">{t("category")}</dt><dd>{t(`cat_${inc.category}`)}</dd></div>
@@ -95,14 +95,14 @@ export default function Report() {
           <h2 className="mb-2 font-semibold">{t("userAccount")}</h2>
           <p className="whitespace-pre-wrap text-sm">{inc.narrative || "—"}</p>
           <p className="mt-2 text-xs text-slate-500">
-            {t("occurredAt")} {inc.occurred_at ?? "—"} ({t(`prec_${inc.date_precision}`)})
+            {t("occurredAt")} <bdi>{inc.occurred_at ?? "—"}</bdi> ({t(`prec_${inc.date_precision}`)})
           </p>
         </section>
 
         {summaryOk && (
           <section>
             <h2 className="mb-2 font-semibold">{t("summary")} <span className="text-xs font-normal text-slate-500">(AI-assisted, user-reviewed)</span></h2>
-            <p className="text-sm">{art.timeline!.summary}</p>
+            <p className="text-sm" dir="auto">{art.timeline!.summary}</p>
           </section>
         )}
 
@@ -111,7 +111,7 @@ export default function Report() {
           {approved.length === 0 ? (
             <p className="text-sm text-slate-500">—</p>
           ) : (
-            <table className="w-full text-start text-sm">
+            <div className="-mx-1 overflow-x-auto px-1"><table className="w-full min-w-[34rem] text-start text-sm">
               <thead className="border-b border-slate-300 text-xs text-slate-500">
                 <tr><th className="py-1 pe-2">#</th><th className="pe-2">{t("eventDate")}</th><th className="pe-2">{t("eventText")}</th><th>{t("source")}</th></tr>
               </thead>
@@ -119,19 +119,19 @@ export default function Report() {
                 {approved.map((e, i) => (
                   <tr key={e.id} className="border-b border-slate-100 align-top">
                     <td className="py-1.5 pe-2">{i + 1}</td>
-                    <td className="pe-2 whitespace-nowrap">{e.date ?? "—"} <span className="text-xs text-slate-500">({t(`prec_${e.precision}`)})</span></td>
-                    <td className="pe-2">{e.event}</td>
+                    <td className="pe-2 whitespace-nowrap"><bdi>{e.date ?? "—"}</bdi> <span className="text-xs text-slate-500">({t(`prec_${e.precision}`)})</span></td>
+                    <td className="pe-2" dir="auto">{e.event}</td>
                     <td className="text-xs break-all">{fileName(e.source_evidence_id)}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         </section>
 
         <section>
           <h2 className="mb-2 font-semibold">{t("evidenceIndex")}</h2>
-          <table className="w-full text-start text-xs">
+          <div className="-mx-1 overflow-x-auto px-1"><table className="w-full min-w-[34rem] text-start text-xs">
             <thead className="border-b border-slate-300 text-slate-500">
               <tr><th className="py-1 pe-2">#</th><th className="pe-2">File</th><th className="pe-2">{t("uploadedAt")}</th><th className="pe-2">{t("fileSize")}</th><th>SHA-256</th></tr>
             </thead>
@@ -139,14 +139,14 @@ export default function Report() {
               {ev.map((e, i) => (
                 <tr key={e.id} className="border-b border-slate-100 align-top">
                   <td className="py-1.5 pe-2">{i + 1}</td>
-                  <td className="pe-2 break-all">{e.original_filename}</td>
-                  <td className="pe-2 whitespace-nowrap">{new Date(e.uploaded_at).toLocaleString()}</td>
+                  <td className="pe-2 break-all" dir="auto">{e.original_filename}</td>
+                  <td className="pe-2 whitespace-nowrap"><bdi>{new Date(e.uploaded_at).toLocaleString()}</bdi></td>
                   <td className="pe-2 whitespace-nowrap">{formatBytes(e.size)}</td>
                   <td className="font-mono break-all">{e.sha256_server ?? e.sha256_client}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </section>
 
         <p className="text-xs text-slate-600">

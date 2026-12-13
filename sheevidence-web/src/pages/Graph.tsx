@@ -81,7 +81,7 @@ export default function Graph() {
 
   return (
     <div className="space-y-4">
-      <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline">← {t("back")}</Link>
+      <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline"><span className="flip-rtl">←</span> {t("back")}</Link>
       <h1 className="text-2xl font-bold">{t("graph")}</h1>
       <p className="text-sm text-slate-600">{t("graphIntro")}</p>
       <ul className="flex flex-wrap gap-3 text-xs">

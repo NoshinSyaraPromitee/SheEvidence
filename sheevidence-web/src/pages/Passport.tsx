@@ -47,7 +47,7 @@ export default function Passport() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline">← {t("back")}</Link>
+        <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline"><span className="flip-rtl">←</span> {t("back")}</Link>
         <button className="btn-primary" onClick={downloadManifest} disabled={ev.length === 0}>⬇ {t("downloadManifest")}</button>
       </div>
       <h1 className="text-2xl font-bold">{t("passport")}</h1>
@@ -58,7 +58,7 @@ export default function Passport() {
       {ev.map((e) => (
         <section key={e.id} className="card space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <h2 className="font-semibold break-all">{e.original_filename}</h2>
+            <h2 className="font-semibold break-all" dir="auto">{e.original_filename}</h2>
             <HashMatch client={e.sha256_client} server={e.sha256_server} />
           </div>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm text-slate-600">

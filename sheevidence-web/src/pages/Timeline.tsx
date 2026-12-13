@@ -57,8 +57,8 @@ export default function Timeline() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link to={`/incidents/${id}/ocr`} className="text-sm text-violet-700 underline">← {t("ocrReview")}</Link>
-        <Link to={`/incidents/${id}/report`} className="btn-primary">{t("report")} →</Link>
+        <Link to={`/incidents/${id}/ocr`} className="text-sm text-violet-700 underline"><span className="flip-rtl">←</span> {t("ocrReview")}</Link>
+        <Link to={`/incidents/${id}/report`} className="btn-primary">{t("report")} <span className="flip-rtl">→</span></Link>
       </div>
       <h1 className="text-2xl font-bold">{t("timeline")}</h1>
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
@@ -106,11 +106,11 @@ export default function Timeline() {
                     </div>
                     <div>
                       <label className="label text-xs" htmlFor={`e-${e.id}`}>{t("eventText")}</label>
-                      <input id={`e-${e.id}`} className="input" value={e.event} disabled={removed}
+                      <textarea id={`e-${e.id}`} rows={2} className="input resize-y [field-sizing:content]" value={e.event} disabled={removed}
                         onChange={(x) => patch(e.id, { event: x.target.value, review_status: "needs_review" })} />
                     </div>
                   </div>
-                  <blockquote className="border-s-4 border-slate-300 ps-3 text-xs text-slate-600">“{e.quoted_span}”</blockquote>
+                  <blockquote className="border-s-4 border-slate-300 ps-3 text-xs text-slate-600" dir="auto">“{e.quoted_span}”</blockquote>
                   <div className="flex gap-2">
                     {!removed && e.review_status !== "approved" && (
                       <button className="btn-primary px-3 py-1.5" onClick={() => patch(e.id, { review_status: "approved" })}>

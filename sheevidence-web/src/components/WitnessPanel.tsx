@@ -67,7 +67,7 @@ export default function WitnessPanel({ incidentId }: { incidentId: string }) {
           {invites.map((i) => (
             <li key={i.id} className="rounded-lg border border-slate-200 p-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-medium">{i.label}</span>
+                <bdi className="font-medium">{i.label}</bdi>
                 <span className="text-xs text-slate-500">{status(i)} · {t("expires")} {new Date(i.expires_at).toLocaleString()}</span>
               </div>
               {!i.used_at && <CopyLink path={`/w/${i.token}`} />}
@@ -85,10 +85,10 @@ export default function WitnessPanel({ incidentId }: { incidentId: string }) {
               <p className="text-xs text-slate-600">
                 {s.witness_name ?? t("anonymousWitness")} · {new Date(s.submitted_at).toLocaleString()}
               </p>
-              {s.statement && <p className="mt-1 whitespace-pre-wrap">{s.statement}</p>}
+              {s.statement && <p className="mt-1 whitespace-pre-wrap" dir="auto">{s.statement}</p>}
               {s.files.map((f) => (
                 <p key={f.id} className="mt-1 text-xs">
-                  <button className="text-violet-700 underline" onClick={() => view(f.id)}>{f.original_filename}</button>{" "}
+                  <button className="text-violet-700 underline" onClick={() => view(f.id)}><bdi>{f.original_filename}</bdi></button>{" "}
                   ({formatBytes(f.size)}, SHA-256 <span className="font-mono">{shortHash(f.sha256)}</span>)
                 </p>
               ))}

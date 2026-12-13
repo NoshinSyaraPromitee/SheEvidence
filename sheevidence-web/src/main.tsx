@@ -9,6 +9,8 @@ import "@fontsource/tinos/400.css";
 import "@fontsource/tinos/700.css";
 import "@fontsource/noto-nastaliq-urdu/400.css";
 import "@fontsource/noto-nastaliq-urdu/700.css";
+import "@fontsource/noto-sans-bengali/400.css";
+import "@fontsource/noto-sans-bengali/700.css";
 import "./index.css";
 
 createRoot(document.getElementById("root")!).render(

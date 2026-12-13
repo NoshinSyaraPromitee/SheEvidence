@@ -36,6 +36,16 @@ body { @apply bg-slate-50 text-slate-900 antialiased; line-height: 1.65; font-si
 html:lang(bn) body { font-family: Kalpurush, "Noto Sans Bengali", "Times New Roman", Tinos, serif; line-height: 1.75; }
 html:lang(ur) body { font-family: "Noto Nastaliq Urdu", "Times New Roman", Tinos, serif; line-height: 2.2; }
 html:lang(ur) .font-mono, html:lang(ur) input[type="date"] { direction: ltr; }
+/* Nastaliq needs tall lines: let controls grow instead of cutting off dots and descenders. */
+html:lang(ur) :is(input, select, textarea) { line-height: 2.4; }
+html:lang(ur) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) { padding-block: 0.3rem; }
+html:lang(ur) input[type="file"] { line-height: 2.2; }
+/* Whatever the user types (English, Bangla or Urdu) is laid out in its own direction. */
+input:not([type="date"]), textarea { unicode-bidi: plaintext; }
+/* Mirror direction arrows in right-to-left layouts. */
+[dir="rtl"] .flip-rtl { display: inline-block; transform: scaleX(-1); }
+/* Long words and links never push the page sideways. */
+main { overflow-wrap: break-word; }
 h1, h2, h3 { letter-spacing: -0.01em; line-height: 1.25; }
 html:lang(ur) h1, html:lang(ur) h2, html:lang(ur) h3 { line-height: 1.9; }
 :focus-visible { @apply outline-2 outline-offset-2 outline-violet-600; }

@@ -29,7 +29,7 @@ export default function ShareView() {
       {data.files.map((f) => (
         <figure key={f.id} className="card space-y-2">
           <figcaption className="text-sm">
-            <span className="font-semibold break-all">{f.original_filename}</span>
+            <bdi className="font-semibold break-all">{f.original_filename}</bdi>
             <span className="text-slate-500"> · {formatBytes(f.size)} · {t("uploadedAt")} {new Date(f.uploaded_at).toLocaleString()}</span>
           </figcaption>
           <div className="flex min-h-48 items-center justify-center overflow-hidden rounded-lg bg-slate-100">

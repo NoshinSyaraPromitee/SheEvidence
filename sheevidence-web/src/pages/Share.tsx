@@ -55,7 +55,7 @@ export default function Share() {
 
   return (
     <div className="space-y-6">
-      <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline">← {t("back")}</Link>
+      <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline"><span className="flip-rtl">←</span> {t("back")}</Link>
       <h1 className="text-2xl font-bold">{t("trustedCircle")}</h1>
       <p className="text-sm text-slate-600">{t("shareIntro")}</p>
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
@@ -75,7 +75,7 @@ export default function Share() {
                 setPicked(next);
               }}
             />
-            <span className="break-all">{e.original_filename}</span>
+            <bdi className="break-all">{e.original_filename}</bdi>
           </label>
         ))}
         <div className="grid gap-2 sm:grid-cols-[1fr_10rem_auto]">
@@ -98,7 +98,7 @@ export default function Share() {
           return (
             <article key={s.id} className="card space-y-2 text-sm">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold">{s.recipient_label}</span>
+                <bdi className="font-semibold">{s.recipient_label}</bdi>
                 <span className={`rounded-full px-2 py-0.5 text-xs ${active ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}>{state(s)}</span>
                 <span className="text-xs text-slate-500">{t("expires")} {new Date(s.expires_at).toLocaleString()}</span>
                 {active && <button className="btn-danger ms-auto px-3 py-1.5" onClick={() => revoke(s.id)}>{t("revoke")}</button>}

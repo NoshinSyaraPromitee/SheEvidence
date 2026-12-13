@@ -63,7 +63,7 @@ function OcrCard({ ev, art, focusQuote }: { ev: EvidenceItem; art: OcrArtifact; 
   return (
     <section id={`ev-${ev.id}`} className="card space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold break-all">{ev.original_filename}</h2>
+        <h2 className="font-semibold break-all" dir="auto">{ev.original_filename}</h2>
         <AiBadge status={status} />
       </div>
       {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
@@ -130,8 +130,8 @@ export default function OcrReview() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline">← {t("back")}</Link>
-        <Link to={`/incidents/${id}/timeline`} className="btn-primary">{t("timeline")} →</Link>
+        <Link to={`/incidents/${id}`} className="text-sm text-violet-700 underline"><span className="flip-rtl">←</span> {t("back")}</Link>
+        <Link to={`/incidents/${id}/timeline`} className="btn-primary">{t("timeline")} <span className="flip-rtl">→</span></Link>
       </div>
       <h1 className="text-2xl font-bold">{t("ocrReview")}</h1>
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}

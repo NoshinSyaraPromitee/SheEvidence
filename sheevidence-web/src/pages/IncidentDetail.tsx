@@ -121,16 +121,16 @@ export default function IncidentDetail() {
 
   return (
     <div className="space-y-6">
-      <Link to="/incidents" className="text-sm text-violet-700 underline">← {t("back")}</Link>
+      <Link to="/incidents" className="text-sm text-violet-700 underline"><span className="flip-rtl">←</span> {t("back")}</Link>
 
       <section className="card">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h1 className="text-2xl font-bold">{inc.title}</h1>
+            <h1 className="text-2xl font-bold" dir="auto">{inc.title}</h1>
             <div className="mt-1 flex items-center gap-2 text-sm text-slate-600">
               <span>{t(`cat_${inc.category}`)}</span>
               <span>·</span>
-              <span>{inc.occurred_at ?? "—"}</span>
+              <bdi>{inc.occurred_at ?? "—"}</bdi>
               <PrecisionBadge p={inc.date_precision} />
             </div>
           </div>
@@ -143,9 +143,9 @@ export default function IncidentDetail() {
             <Link className="btn-ghost" to={`/incidents/${id}/share`}>{t("trustedCircle")}</Link>
           </nav>
         </div>
-        {inc.narrative && <p className="mt-4 whitespace-pre-wrap text-slate-800">{inc.narrative}</p>}
+        {inc.narrative && <p className="mt-4 whitespace-pre-wrap text-slate-800" dir="auto">{inc.narrative}</p>}
         {(inc.involved_accounts ?? []).length > 0 && (
-          <p className="mt-2 text-xs text-slate-500">{t("accountsInvolved")}: {inc.involved_accounts.join(", ")}</p>
+          <p className="mt-2 text-xs text-slate-500">{t("accountsInvolved")}: <bdi>{inc.involved_accounts.join(", ")}</bdi></p>
         )}
       </section>
 
@@ -196,7 +196,7 @@ export default function IncidentDetail() {
           {evidence.map((e) => (
             <li key={e.id} className="card space-y-2 text-sm">
               <div className="flex items-start justify-between gap-2">
-                <span className="font-semibold break-all">{e.original_filename}</span>
+                <span className="font-semibold break-all"><bdi>{e.original_filename}</bdi></span>
                 <HashMatch client={e.sha256_client} server={e.sha256_server} />
               </div>
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-slate-600">

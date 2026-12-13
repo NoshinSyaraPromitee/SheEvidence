@@ -54,7 +54,7 @@ export default function JourneyCard({ incidentId }: { incidentId: string }) {
           {j.steps.map((s, i) => (
             <li key={i}>
               <span className="text-slate-500">{new Date(s.at).toLocaleDateString()}</span> · {t(`stage_${s.stage}` as Key)}
-              {s.note && <span className="text-slate-600"> — {s.note}</span>}
+              {s.note && <span className="text-slate-600"> — <bdi>{s.note}</bdi></span>}
             </li>
           ))}
         </ul>
