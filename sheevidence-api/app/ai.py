@@ -6,7 +6,7 @@ import uuid
 
 import httpx
 
-from .analysis import is_grounded
+from .validate import validate_events
 from .config import GEMINI_API_KEY, GEMINI_MODEL
 
 DEMO = not GEMINI_API_KEY
@@ -102,7 +102,7 @@ def draft_timeline(texts: dict[str, str]) -> dict:
         candidates = parsed.get("events") or []
         summary = str(parsed.get("summary") or "")
 
-    kept, rejected = [], []
+    drafted = []
     for c in candidates:
         if not isinstance(c, dict):
             continue
@@ -115,9 +115,9 @@ def draft_timeline(texts: dict[str, str]) -> dict:
             "quoted_span": str(c.get("quoted_span") or ""),
             "review_status": "needs_review",
         }
-        src = texts.get(ev["source_evidence_id"])
-        # The rule that matters: an event is kept only if its quote is really in that file's text.
-        (kept if src is not None and ev["event"] and is_grounded(ev["quoted_span"], src) else rejected).append(ev)
+        drafted.append(ev)
+    # The rule that matters: an event is kept only if its quote is really in that file's text.
+    kept, rejected = validate_events(drafted, texts)
 
     kept.sort(key=lambda e: (e["date"] is None, e["date"] or ""))
     if not summary:

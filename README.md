@@ -40,3 +40,6 @@ npm run dev
 ## Credits
 
 Loading animation: [Glowing Girl Levitation](https://rive.app/marketplace/4125-8521-glowing-girl-levitation/) by gouthamravisankar, licensed CC BY.
+## Team
+- Noshin Syara Promitee: frontend, backend, design
+- Alisba: backend prototype (branch `backend-setup`); her timeline quote validator is used in `sheevidence-api/app/validate.py`
