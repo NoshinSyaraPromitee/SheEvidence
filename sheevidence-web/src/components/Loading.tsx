@@ -68,7 +68,6 @@ export function Splash({ label }: { label?: string }) {
       <GlowingGirl fit={Fit.Cover} />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 bg-linear-to-t from-night/90 to-transparent px-4 pt-16 pb-6 text-center">
         <p className="text-lg font-semibold text-violet-800 [text-shadow:0_0_18px_rgb(232_251_87/0.6)]">{label ?? t("loading")}</p>
-        <AnimationCredit className="pointer-events-auto text-[11px] text-slate-500" />
       </div>
     </div>
   );

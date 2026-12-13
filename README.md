@@ -25,3 +25,7 @@ npm run dev
 
 API: `API_CONTRACT.md` (Alisba) + `API_CONTRACT_ADDITIONS.md` (endpoints the new features need).
 In mock mode (`VITE_USE_MOCK=true`) everything runs in the browser; share and witness links only open in the same browser.
+
+## Credits
+
+Loading animation: [Glowing Girl Levitation](https://rive.app/marketplace/4125-8521-glowing-girl-levitation/) by gouthamravisankar, licensed CC BY.

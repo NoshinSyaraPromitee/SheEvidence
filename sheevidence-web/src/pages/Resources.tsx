@@ -1,3 +1,5 @@
+import { RESOURCE_TEXT } from "../data/resourceText";
+import { AnimationCredit } from "../components/Loading";
 import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
@@ -6,7 +8,8 @@ import { useT } from "../lib/i18n";
 import type { Country, Resource } from "../lib/types";
 
 export default function Resources() {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const tx = (r: Resource) => ({ ...r, ...(RESOURCE_TEXT[r.id]?.[lang] ?? {}) });
   const [country, setCountry] = useState<Country>("BD");
   const [items, setItems] = useState<Resource[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -41,9 +44,9 @@ export default function Resources() {
             <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-medium text-violet-900">
               {t(`res_${r.category}`)}
             </span>
-            <h2 className="font-semibold">{r.organization}</h2>
-            <p className="text-sm text-slate-700">{r.purpose}</p>
-            <p className="text-sm font-medium">{r.contact}</p>
+            <h2 className="font-semibold" dir="auto">{tx(r).organization}</h2>
+            <p className="text-sm text-slate-700" dir="auto">{tx(r).purpose}</p>
+            <p className="text-sm font-medium" dir="auto">{tx(r).contact}</p>
             {r.url && (
               <a href={r.url} target="_blank" rel="noopener noreferrer" className="block text-sm text-violet-700 underline break-all">
                 {r.url}
@@ -58,6 +61,7 @@ export default function Resources() {
           </li>
         ))}
       </ul>
+      <p className="mt-10 text-center text-xs text-slate-500"><AnimationCredit /></p>
     </div>
   );
 }

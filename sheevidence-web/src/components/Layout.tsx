@@ -1,4 +1,3 @@
-import { AnimationCredit } from "./Loading";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router";
 import { api } from "../lib/api";
@@ -89,7 +88,7 @@ export default function Layout() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 pb-28 sm:pb-10">
         <Outlet />
       </main>
-      <footer className="py-4 text-center text-xs text-slate-500 print:hidden"><AnimationCredit /></footer>
+      <footer className="py-4 text-center text-xs text-slate-500 print:hidden">{t("footer")}</footer>
     </div>
   );
 }
