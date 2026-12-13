@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useState, type FormEvent } from "react";
 import { useParams } from "react-router";
 import { api } from "../lib/api";
@@ -35,7 +36,7 @@ export default function WitnessSubmit() {
   }
 
   if (done) return <p className="card text-emerald-800">✓ {t("witnessThanks")}</p>;
-  if (!invite) return <p className="card text-slate-700">{err ?? t("loading")}</p>;
+  if (!invite) return err ? <p className="card text-slate-700">{err}</p> : <Loading />;
 
   return (
     <form onSubmit={submit} className="space-y-4">

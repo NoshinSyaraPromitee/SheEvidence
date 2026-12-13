@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { PrecisionBadge } from "../components/Badges";
@@ -135,7 +136,7 @@ export default function Incidents() {
         </form>
       )}
 
-      {items === null && !err && <p className="text-slate-500">{t("loading")}</p>}
+      {items === null && !err && <Loading />}
       {items?.length === 0 && !showForm && (
         <div className="card text-center text-slate-600">{t("noIncidents")}</div>
       )}

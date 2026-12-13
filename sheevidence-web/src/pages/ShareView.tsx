@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { api } from "../lib/api";
@@ -17,7 +18,7 @@ export default function ShareView() {
   }, [token]);
 
   if (err) return <p className="card text-slate-700">{err}</p>;
-  if (!data) return <p className="text-slate-500">{t("loading")}</p>;
+  if (!data) return <Loading />;
 
   return (
     <div className="space-y-4" onContextMenu={(e) => e.preventDefault()}>

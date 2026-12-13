@@ -1,38 +1,122 @@
 @import "tailwindcss";
 
-/* Blush & raspberry palette. Remapping violet (accent) and slate (neutrals)
-   reskins every screen at once. All text pairs pass WCAG AA on white and blush. */
+/* Night-sky theme: deep violet sky, golden stars, glowing yellow flame accents
+   (matches the "Glowing Girl Levitation" loading animation).
+   Palettes are remapped so every screen is reskinned at once:
+   - white  = card/surface colour (dark glass)
+   - slate  = neutrals, inverted (50 = darkest, 900 = brightest text)
+   - violet = 50-300 purple tints, 400-950 flame yellow (buttons, links, headings) */
 @theme {
   --font-sans: "Times New Roman", Tinos, Kalpurush, "Noto Sans Bengali", serif;
 
-  --color-violet-50: #fff0f6;
-  --color-violet-100: #fce4ee;
-  --color-violet-200: #f8ccdd;
-  --color-violet-300: #f1a8c4;
-  --color-violet-400: #e47fa5;
-  --color-violet-500: #d3578a;
-  --color-violet-600: #be3a74;
-  --color-violet-700: #a8285f;
-  --color-violet-800: #87204d;
-  --color-violet-900: #5e1638;
-  --color-violet-950: #3f0e25;
+  --color-snow: #ffffff;
+  --color-white: rgb(30 15 56 / 0.86);
+  --color-night: #0c0519;
 
-  --color-slate-50: #fff6f9;
-  --color-slate-100: #fbecf2;
-  --color-slate-200: #f3dce6;
-  --color-slate-300: #e6c4d4;
-  --color-slate-400: #b993a8;
-  --color-slate-500: #8a5f76;
-  --color-slate-600: #6e4a5e;
-  --color-slate-700: #553447;
-  --color-slate-800: #47283b;
-  --color-slate-900: #3a1230;
-  --color-slate-950: #26091f;
+  --color-slate-50: #140a28;
+  --color-slate-100: #24133f;
+  --color-slate-200: #3a2360;
+  --color-slate-300: #563a86;
+  --color-slate-400: #9a86bf;
+  --color-slate-500: #bcaedb;
+  --color-slate-600: #cdc2e6;
+  --color-slate-700: #ddd5f0;
+  --color-slate-800: #ece7f8;
+  --color-slate-900: #f8f4ff;
+  --color-slate-950: #ffffff;
+
+  --color-violet-50: #2a1650;
+  --color-violet-100: #351c64;
+  --color-violet-200: #4f3089;
+  --color-violet-300: #6f48b0;
+  --color-violet-400: #b8e23f;
+  --color-violet-500: #cdef42;
+  --color-violet-600: #dcf648;
+  --color-violet-700: #e8fb57;
+  --color-violet-800: #f4ff8f;
+  --color-violet-900: #f6f0b9;
+  --color-violet-950: #fffbe2;
+
+  --color-red-50: #3b0f27;
+  --color-red-100: #4b1532;
+  --color-red-200: #6d1f45;
+  --color-red-700: #ff93ac;
+  --color-red-800: #ffa8bc;
+  --color-red-900: #ffc6d3;
+
+  --color-amber-50: #3a2a0b;
+  --color-amber-100: #4a360e;
+  --color-amber-300: #a98322;
+  --color-amber-900: #ffe08c;
+
+  --color-emerald-50: #0e2e25;
+  --color-emerald-100: #133b2f;
+  --color-emerald-200: #1e5a46;
+  --color-emerald-700: #74e8bb;
+  --color-emerald-800: #8cf0c8;
+  --color-emerald-900: #aef5d6;
+
+  --color-sky-50: #10244a;
+  --color-sky-100: #152d58;
+  --color-sky-200: #21467a;
+  --color-sky-900: #aed9ff;
+  --color-sky-950: #d4ecff;
+
+  --color-yellow-50: #3a300a;
+  --color-yellow-200: #5d4c0c;
+  --color-yellow-300: #c9a92a;
+  --color-yellow-900: #fff2a3;
 }
 
-html { -webkit-text-size-adjust: 100%; }
-body { @apply bg-slate-50 text-slate-900 antialiased; line-height: 1.65; font-size: 1.0625rem; }
-/* Each language gets its own face. Kalpurush loads from index.html; Nastaliq and Tinos are self-hosted. */
+html { -webkit-text-size-adjust: 100%; color-scheme: dark; background-color: #0c0519; }
+body {
+  @apply text-slate-900 antialiased;
+  line-height: 1.65;
+  font-size: 1.0625rem;
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 110%, rgb(170 80 230 / 0.55), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgb(225 255 90 / 0.10), transparent 70%),
+    linear-gradient(180deg, #07030f 0%, #180933 38%, #3a1366 78%, #5d1f8f 100%);
+  background-attachment: fixed;
+}
+
+/* Starfield: two layers of small golden and white stars that twinkle out of step. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  background-image:
+    radial-gradient(1.6px 1.6px at 23px 31px, #fff6a6, transparent),
+    radial-gradient(1.1px 1.1px at 151px 97px, #ffffff, transparent),
+    radial-gradient(2px 2px at 89px 171px, #f3ff7a, transparent),
+    radial-gradient(1.2px 1.2px at 233px 43px, #ffe9a0, transparent),
+    radial-gradient(1.4px 1.4px at 281px 203px, #ffffff, transparent),
+    radial-gradient(1px 1px at 47px 241px, #fff6a6, transparent),
+    radial-gradient(1.3px 1.3px at 191px 251px, #e9dcff, transparent);
+  background-size: 317px 263px;
+  animation: twinkle 5s ease-in-out infinite alternate;
+}
+body::after {
+  background-image:
+    radial-gradient(2.4px 2.4px at 61px 83px, #f6ff8a, transparent),
+    radial-gradient(1.3px 1.3px at 347px 19px, #ffffff, transparent),
+    radial-gradient(1.8px 1.8px at 211px 293px, #ffe27a, transparent),
+    radial-gradient(1.1px 1.1px at 431px 157px, #e9dcff, transparent),
+    radial-gradient(1.6px 1.6px at 127px 347px, #fff6a6, transparent),
+    radial-gradient(1.2px 1.2px at 467px 331px, #ffffff, transparent);
+  background-size: 503px 379px;
+  background-position: 37px 59px;
+  animation: twinkle 7s ease-in-out 1.5s infinite alternate-reverse;
+}
+@keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+
+/* Each language gets its own face. Kalpurush loads from index.html; Nastaliq, Tinos and Noto Bengali are self-hosted. */
 html:lang(bn) body { font-family: Kalpurush, "Noto Sans Bengali", "Times New Roman", Tinos, serif; line-height: 1.75; }
 html:lang(ur) body { font-family: "Noto Nastaliq Urdu", "Times New Roman", Tinos, serif; line-height: 2.2; }
 html:lang(ur) .font-mono, html:lang(ur) input[type="date"] { direction: ltr; }
@@ -46,25 +130,60 @@ input:not([type="date"]), textarea { unicode-bidi: plaintext; }
 [dir="rtl"] .flip-rtl { display: inline-block; transform: scaleX(-1); }
 /* Long words and links never push the page sideways. */
 main { overflow-wrap: break-word; }
+
 h1, h2, h3 { letter-spacing: -0.01em; line-height: 1.25; }
+h1 { text-shadow: 0 0 22px rgb(232 251 87 / 0.25); }
 html:lang(ur) h1, html:lang(ur) h2, html:lang(ur) h3 { line-height: 1.9; }
 :focus-visible { @apply outline-2 outline-offset-2 outline-violet-600; }
-input[type="checkbox"], input[type="radio"] { accent-color: var(--color-violet-700); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--color-violet-600); }
 ::selection { @apply bg-violet-200 text-violet-950; }
+select option { background: #1e0f38; color: #f8f4ff; }
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) sepia(1) saturate(4) hue-rotate(20deg); }
 
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
-@utility btn-primary { @apply btn bg-violet-700 text-white shadow-[0_6px_18px_-8px_rgb(168_40_95/0.7)] hover:bg-violet-800; }
-@utility btn-ghost { @apply btn border border-violet-200 bg-white text-violet-900 hover:border-violet-300 hover:bg-violet-50; }
-@utility btn-danger { @apply btn bg-rose-700 text-white hover:bg-rose-800; }
-@utility card { @apply rounded-[22px] border border-slate-200 bg-white p-5 shadow-[0_10px_30px_-18px_rgb(94_22_56/0.35)] sm:p-6; }
-@utility input { @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-violet-600 focus:ring-4 focus:ring-violet-100 focus:outline-none; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
+/* Primary = the flame: yellow-green to gold, dark text, soft glow. */
+@utility btn-primary {
+  @apply btn text-night;
+  background-image: linear-gradient(135deg, #f7ff92 0%, #dcf648 45%, #ffcf45 100%);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15) inset, 0 8px 26px -8px rgb(220 246 72 / 0.65);
+  &:hover:not(:disabled) { filter: brightness(1.06); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2) inset, 0 10px 32px -6px rgb(235 255 90 / 0.8); }
+}
+@utility btn-ghost { @apply btn border border-violet-300/60 bg-white text-violet-900 hover:border-violet-500 hover:bg-violet-50; }
+@utility btn-danger { @apply btn bg-rose-700 text-snow hover:bg-rose-800; }
+@utility card {
+  @apply rounded-[22px] border border-slate-200 bg-white p-5 sm:p-6;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(205 239 66 / 0.04) inset;
+}
+@utility input { @apply w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-violet-600 focus:ring-4 focus:ring-violet-600/20 focus:outline-none; }
 @utility label { @apply mb-1 block text-sm font-semibold text-slate-700; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
+/* Printing / "Save as PDF": switch back to black text on white paper. */
 @media print {
-  body { @apply bg-white; }
+  :root {
+    --color-white: #ffffff;
+    --color-slate-50: #ffffff;
+    --color-slate-100: #f4f4f5;
+    --color-slate-200: #e4e4e7;
+    --color-slate-300: #d4d4d8;
+    --color-slate-400: #a1a1aa;
+    --color-slate-500: #52525b;
+    --color-slate-600: #3f3f46;
+    --color-slate-700: #27272a;
+    --color-slate-800: #18181b;
+    --color-slate-900: #09090b;
+    --color-violet-700: #4c1d95;
+    --color-violet-800: #3b0764;
+    --color-violet-900: #2e1065;
+  }
+  html { color-scheme: light; }
+  body { background: #fff !important; }
+  body::before, body::after { display: none; }
+  h1 { text-shadow: none; }
+  .card { backdrop-filter: none; box-shadow: none; }
   @page { margin: 16mm; }
 }

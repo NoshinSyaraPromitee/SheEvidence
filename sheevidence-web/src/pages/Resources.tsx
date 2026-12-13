@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
@@ -31,7 +32,7 @@ export default function Resources() {
       </div>
 
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
-      {items === null && !err && <p className="text-slate-500">{t("loading")}</p>}
+      {items === null && !err && <Loading />}
       {items?.length === 0 && <p className="card text-slate-600">{t("pkPending")}</p>}
 
       <ul className="grid gap-3 md:grid-cols-2">

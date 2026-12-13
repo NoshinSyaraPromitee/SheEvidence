@@ -1,8 +1,8 @@
+import { AnimationCredit } from "./Loading";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import { USE_MOCK } from "../lib/config";
 import { useT } from "../lib/i18n";
 import { useSafety } from "../lib/safety";
 import Blossom from "./Blossom";
@@ -42,12 +42,7 @@ export default function Layout() {
   return (
     <div className="flex min-h-dvh flex-col">
       {settings.showQuickExit && <QuickExit />}
-      {USE_MOCK && (
-        <div className="bg-violet-900 px-4 py-1.5 text-center text-xs text-violet-50 print:hidden">
-          {t("demoBanner")}
-        </div>
-      )}
-      <header className="rounded-b-[28px] border-b border-violet-100 bg-white shadow-[0_12px_30px_-24px_rgb(94_22_56/0.6)] print:hidden">
+      <header className="rounded-b-[28px] border-b border-violet-100 bg-white shadow-[0_12px_30px_-24px_rgb(0_0_0/0.9)] backdrop-blur-md print:hidden">
         <div className="mx-auto max-w-5xl px-4 py-3">
           <div className="flex flex-wrap items-center gap-2 sm:pe-36">
             <Link to="/incidents" className="me-2 flex items-center gap-2 rounded-full">
@@ -94,7 +89,7 @@ export default function Layout() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 pb-28 sm:pb-10">
         <Outlet />
       </main>
-      <footer className="py-4 text-center text-xs text-slate-500 print:hidden">{t("footer")}</footer>
+      <footer className="py-4 text-center text-xs text-slate-500 print:hidden"><AnimationCredit /></footer>
     </div>
   );
 }

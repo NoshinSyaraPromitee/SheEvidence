@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { AiBadge } from "../components/Badges";
@@ -135,7 +136,7 @@ export default function OcrReview() {
       </div>
       <h1 className="text-2xl font-bold">{t("ocrReview")}</h1>
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
-      {!data && !err && <p className="text-slate-500">{t("loading")}</p>}
+      {!data && !err && <Loading />}
       {data?.ocr.length === 0 && <p className="card text-slate-600">{t("noTimeline")}</p>}
       {data?.ocr.map((art) => {
         const ev = data.ev.find((e) => e.id === art.evidence_id);

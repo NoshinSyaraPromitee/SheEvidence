@@ -3,7 +3,8 @@ import { Navigate, Route, Routes } from "react-router";
 import Layout from "./components/Layout";
 import PublicLayout from "./components/PublicLayout";
 import { useAuth } from "./lib/auth";
-import { useT } from "./lib/i18n";
+import { useEffect, useState } from "react";
+import { Splash } from "./components/Loading";
 import Community from "./pages/Community";
 import Graph from "./pages/Graph";
 import IncidentDetail from "./pages/IncidentDetail";
@@ -24,14 +25,35 @@ import WitnessSubmit from "./pages/WitnessSubmit";
 
 function Protected({ children }: { children: ReactNode }) {
   const { user, ready } = useAuth();
-  const { t } = useT();
-  if (!ready) return <p className="text-slate-500">{t("loading")}</p>;
+  if (!ready) return <Splash />;
   return user ? <>{children}</> : <Navigate to="/login" replace />;
 }
 
 const p = (el: ReactNode) => <Protected>{el}</Protected>;
 
 export default function App() {
+  // Show the glowing-girl splash once per browser session while the app starts.
+  const [intro, setIntro] = useState(() => {
+    try {
+      return !sessionStorage.getItem("notes-intro");
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    if (!intro) return;
+    const id = setTimeout(() => {
+      try {
+        sessionStorage.setItem("notes-intro", "1");
+      } catch {
+        /* ignore */
+      }
+      setIntro(false);
+    }, 2200);
+    return () => clearTimeout(id);
+  }, [intro]);
+  if (intro) return <Splash />;
+
   return (
     <Routes>
       <Route element={<PublicLayout />}>

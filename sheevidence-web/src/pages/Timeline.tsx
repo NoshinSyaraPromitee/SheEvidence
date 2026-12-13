@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { AiBadge, PrecisionBadge } from "../components/Badges";
@@ -62,7 +63,7 @@ export default function Timeline() {
       </div>
       <h1 className="text-2xl font-bold">{t("timeline")}</h1>
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
-      {!loaded && <p className="text-slate-500">{t("loading")}</p>}
+      {!loaded && <Loading />}
       {loaded && !tl && <p className="card text-slate-600">{t("noTimeline")}</p>}
 
       {tl && tl.rejected_count > 0 && (

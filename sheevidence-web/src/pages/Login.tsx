@@ -53,12 +53,12 @@ export default function Login() {
               className="input"
               autoComplete="email"
               required={!USE_MOCK}
-              placeholder={USE_MOCK ? "demo@example.com" : ""}
+              placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          {!USE_MOCK && (
+          {(
             <div>
               <label className="label" htmlFor="password">{t("password")}</label>
               <input
@@ -75,7 +75,7 @@ export default function Login() {
           )}
           {msg && <p role="alert" className="rounded-lg bg-slate-100 p-3 text-sm">{msg}</p>}
           <button className="btn-primary w-full" disabled={busy}>
-            {USE_MOCK ? t("continueDemo") : mode === "in" ? t("signIn") : t("signUp")}
+            {mode === "in" ? t("signIn") : t("signUp")}
           </button>
         </form>
         {!USE_MOCK && (

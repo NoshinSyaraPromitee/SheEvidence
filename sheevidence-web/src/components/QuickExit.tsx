@@ -32,7 +32,7 @@ export default function QuickExit() {
     <button
       type="button"
       onClick={quickExit}
-      className="fixed end-3 bottom-3 z-50 rounded-full bg-rose-700 px-5 py-3 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgb(159_18_57/0.7)] ring-4 ring-white hover:bg-rose-800 sm:top-3 sm:bottom-auto print:hidden"
+      className="fixed end-3 bottom-3 z-50 rounded-full bg-rose-700 px-5 py-3 text-sm font-bold text-snow shadow-[0_10px_24px_-8px_rgb(159_18_57/0.7)] ring-4 ring-slate-50 hover:bg-rose-800 sm:top-3 sm:bottom-auto print:hidden"
       aria-label={`${t("quickExit")} (Esc Esc)`}
       title="Esc Esc"
     >

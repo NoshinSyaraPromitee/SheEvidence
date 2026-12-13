@@ -1,3 +1,4 @@
+import Loading, { Splash } from "../components/Loading";
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { HashMatch, PrecisionBadge } from "../components/Badges";
@@ -117,7 +118,7 @@ export default function IncidentDetail() {
     }
   }
 
-  if (!inc) return <p className="text-slate-500">{err ?? t("loading")}</p>;
+  if (!inc) return err ? <p className="text-slate-500">{err}</p> : <Loading />;
 
   return (
     <div className="space-y-6">
@@ -239,6 +240,7 @@ export default function IncidentDetail() {
         )}
       </section>
 
+      {processing && <Splash label={t("organizing")} />}
       <ConsentDialog
         open={consentOpen}
         onClose={() => setConsentOpen(false)}

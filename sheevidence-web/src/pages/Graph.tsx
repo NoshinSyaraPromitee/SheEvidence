@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../lib/api";
@@ -70,7 +71,7 @@ export default function Graph() {
   }, [id]);
 
   const graph = useMemo(() => (data ? build(data.inc, data.ev, data.art, data.wit) : null), [data]);
-  if (!graph) return <p className="text-slate-500">{err ?? t("loading")}</p>;
+  if (!graph) return err ? <p className="text-slate-500">{err}</p> : <Loading />;
 
   const pos = new Map<string, { x: number; y: number }>();
   const perCol = [0, 0, 0, 0];

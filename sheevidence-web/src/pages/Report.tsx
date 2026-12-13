@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import GapPanel from "../components/GapPanel";
@@ -55,7 +56,7 @@ export default function Report() {
     }
   }
 
-  if (!inc || !art) return <p className="text-slate-500">{err ?? t("loading")}</p>;
+  if (!inc || !art) return err ? <p className="text-slate-500">{err}</p> : <Loading />;
 
   return (
     <div className="space-y-6">

@@ -1,3 +1,4 @@
+import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { HashMatch } from "../components/Badges";
@@ -42,7 +43,7 @@ export default function Passport() {
     }
   }
 
-  if (!ev) return <p className="text-slate-500">{err ?? t("loading")}</p>;
+  if (!ev) return err ? <p className="text-slate-500">{err}</p> : <Loading />;
 
   return (
     <div className="space-y-6">
