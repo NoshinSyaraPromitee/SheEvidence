@@ -101,7 +101,7 @@ export default function Share() {
                 <span className="font-semibold">{s.recipient_label}</span>
                 <span className={`rounded-full px-2 py-0.5 text-xs ${active ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`}>{state(s)}</span>
                 <span className="text-xs text-slate-500">{t("expires")} {new Date(s.expires_at).toLocaleString()}</span>
-                {active && <button className="btn-danger ml-auto px-3 py-1.5" onClick={() => revoke(s.id)}>{t("revoke")}</button>}
+                {active && <button className="btn-danger ms-auto px-3 py-1.5" onClick={() => revoke(s.id)}>{t("revoke")}</button>}
               </div>
               <p className="text-slate-600">{s.evidence_ids.map(name).join(", ")}</p>
               {active && <CopyLink path={`/s/${s.token}`} />}

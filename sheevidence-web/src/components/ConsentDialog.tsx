@@ -31,7 +31,7 @@ export default function ConsentDialog({
         <h2 id="consent-title" className="text-lg font-semibold">
           {t("consentTitle")}
         </h2>
-        <ul className="list-disc space-y-2 pl-5 text-sm text-slate-700">
+        <ul className="list-disc space-y-2 ps-5 text-sm text-slate-700">
           <li>{t("consentBody1")}</li>
           <li>{t("consentBody2")}</li>
           <li>{t("consentBody3")}</li>

@@ -1,5 +1,8 @@
 // Strings for the Dec 2026 features. Merged into the dictionaries in i18n.tsx.
 export const en2 = {
+  language: "Language",
+  homeHeading: "Your own safe space",
+  homeSub: "Only you can see what you keep here. Write when you're ready, at your own pace.",
   // nav
   patterns: "Patterns",
   scamCheck: "Scam check",
@@ -203,6 +206,9 @@ export const en2 = {
 export type Key2 = keyof typeof en2;
 
 export const bn2: Record<Key2, string> = {
+  language: "ভাষা",
+  homeHeading: "আপনার নিজের নিরাপদ জায়গা",
+  homeSub: "এখানে যা রাখবেন তা শুধু আপনিই দেখতে পাবেন। যখন প্রস্তুত, নিজের গতিতে লিখুন।",
   patterns: "ধরন বিশ্লেষণ",
   scamCheck: "প্রতারণা যাচাই",
   community: "কমিউনিটি",

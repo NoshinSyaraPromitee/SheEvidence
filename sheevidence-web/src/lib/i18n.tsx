@@ -1,9 +1,16 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { bn2, en2 } from "./strings";
+import { ur } from "./ur";
 
-export type Lang = "en" | "bn";
+export type Lang = "en" | "bn" | "ur";
 
-const en = {
+export const LANGS: { code: Lang; label: string }[] = [
+  { code: "en", label: "English" },
+  { code: "bn", label: "বাংলা" },
+  { code: "ur", label: "اردو، پاکستان" },
+];
+
+export const en = {
   appName: "SheEvidence",
   tagline: "Private notes and records, organised by you.",
   quickExit: "Quick exit",
@@ -260,7 +267,7 @@ const bn: Record<Key, string> = {
   ...bn2,
 };
 
-const dicts: Record<Lang, Record<Key, string>> = { en, bn };
+const dicts: Record<Lang, Record<Key, string>> = { en, bn, ur };
 
 interface I18n {
   lang: Lang;
@@ -273,13 +280,15 @@ const Ctx = createContext<I18n | null>(null);
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(() => {
     try {
-      return (localStorage.getItem("lang") as Lang) || "en";
+      const saved = localStorage.getItem("lang") as Lang | null;
+      return saved && saved in dicts ? saved : "en";
     } catch {
       return "en";
     }
   });
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
     try {
       localStorage.setItem("lang", lang);
     } catch {

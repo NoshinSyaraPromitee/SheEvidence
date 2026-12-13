@@ -17,7 +17,7 @@ function Bars({ title, buckets, prefix, threshold }: { title: string; buckets: C
             <span className="h-3 rounded bg-slate-100">
               {b.count !== null && <span className="block h-3 rounded bg-violet-600" style={{ width: `${(b.count / max) * 100}%` }} />}
             </span>
-            <span className="text-right text-xs text-slate-600">{b.count ?? `< ${threshold}`}</span>
+            <span className="text-end text-xs text-slate-600">{b.count ?? `< ${threshold}`}</span>
           </li>
         ))}
       </ul>
@@ -52,7 +52,7 @@ export default function Community() {
         {GUIDES.map((g) => (
           <section key={g} className="card space-y-2">
             <h2 className="font-semibold">{t(`guide_${g}` as Key)}</h2>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+            <ul className="list-disc space-y-1 ps-5 text-sm text-slate-700">
               {t(`guide_${g}_items` as Key).split("|").map((x) => <li key={x}>{x}</li>)}
             </ul>
           </section>

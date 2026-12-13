@@ -73,17 +73,17 @@ export default function Timeline() {
 
       {tl && (
         <>
-          <ol className="relative space-y-3 border-l-2 border-violet-200 pl-5">
+          <ol className="relative space-y-3 border-s-2 border-violet-200 ps-5">
             {sorted.map((e) => {
               const removed = e.review_status === "removed";
               return (
                 <li key={e.id} className={`card relative space-y-3 ${removed ? "opacity-50" : ""}`}>
-                  <span className="absolute top-6 -left-[31px] h-4 w-4 rounded-full border-2 border-white bg-violet-600" aria-hidden />
+                  <span className="absolute top-6 -start-[31px] h-4 w-4 rounded-full border-2 border-white bg-violet-600" aria-hidden />
                   <div className="flex flex-wrap items-center gap-2">
                     <PrecisionBadge p={e.precision} />
                     <AiBadge status={e.review_status === "approved" ? "approved" : "needs_review"} />
                     <Link
-                      className="ml-auto text-xs text-violet-700 underline"
+                      className="ms-auto text-xs text-violet-700 underline"
                       to={`/incidents/${id}/ocr?ev=${e.source_evidence_id}&q=${encodeURIComponent(e.quoted_span)}`}
                     >
                       {t("source")}: {fileName(e.source_evidence_id)}
@@ -110,7 +110,7 @@ export default function Timeline() {
                         onChange={(x) => patch(e.id, { event: x.target.value, review_status: "needs_review" })} />
                     </div>
                   </div>
-                  <blockquote className="border-l-4 border-slate-300 pl-3 text-xs text-slate-600">“{e.quoted_span}”</blockquote>
+                  <blockquote className="border-s-4 border-slate-300 ps-3 text-xs text-slate-600">“{e.quoted_span}”</blockquote>
                   <div className="flex gap-2">
                     {!removed && e.review_status !== "approved" && (
                       <button className="btn-primary px-3 py-1.5" onClick={() => patch(e.id, { review_status: "approved" })}>

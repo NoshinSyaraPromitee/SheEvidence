@@ -61,7 +61,7 @@ export default function Report() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         <Link to={`/incidents/${id}/timeline`} className="text-sm text-violet-700 underline">← {t("timeline")}</Link>
-        <label className="ml-auto flex items-center gap-2 text-sm">
+        <label className="ms-auto flex items-center gap-2 text-sm">
           {t("jurisdiction")}
           <select className="input w-auto" value={country} onChange={(e) => setCountry(e.target.value as Country)}>
             <option value="BD">Bangladesh</option>
@@ -111,16 +111,16 @@ export default function Report() {
           {approved.length === 0 ? (
             <p className="text-sm text-slate-500">—</p>
           ) : (
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead className="border-b border-slate-300 text-xs text-slate-500">
-                <tr><th className="py-1 pr-2">#</th><th className="pr-2">{t("eventDate")}</th><th className="pr-2">{t("eventText")}</th><th>{t("source")}</th></tr>
+                <tr><th className="py-1 pe-2">#</th><th className="pe-2">{t("eventDate")}</th><th className="pe-2">{t("eventText")}</th><th>{t("source")}</th></tr>
               </thead>
               <tbody>
                 {approved.map((e, i) => (
                   <tr key={e.id} className="border-b border-slate-100 align-top">
-                    <td className="py-1.5 pr-2">{i + 1}</td>
-                    <td className="pr-2 whitespace-nowrap">{e.date ?? "—"} <span className="text-xs text-slate-500">({t(`prec_${e.precision}`)})</span></td>
-                    <td className="pr-2">{e.event}</td>
+                    <td className="py-1.5 pe-2">{i + 1}</td>
+                    <td className="pe-2 whitespace-nowrap">{e.date ?? "—"} <span className="text-xs text-slate-500">({t(`prec_${e.precision}`)})</span></td>
+                    <td className="pe-2">{e.event}</td>
                     <td className="text-xs break-all">{fileName(e.source_evidence_id)}</td>
                   </tr>
                 ))}
@@ -131,17 +131,17 @@ export default function Report() {
 
         <section>
           <h2 className="mb-2 font-semibold">{t("evidenceIndex")}</h2>
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-start text-xs">
             <thead className="border-b border-slate-300 text-slate-500">
-              <tr><th className="py-1 pr-2">#</th><th className="pr-2">File</th><th className="pr-2">{t("uploadedAt")}</th><th className="pr-2">{t("fileSize")}</th><th>SHA-256</th></tr>
+              <tr><th className="py-1 pe-2">#</th><th className="pe-2">File</th><th className="pe-2">{t("uploadedAt")}</th><th className="pe-2">{t("fileSize")}</th><th>SHA-256</th></tr>
             </thead>
             <tbody>
               {ev.map((e, i) => (
                 <tr key={e.id} className="border-b border-slate-100 align-top">
-                  <td className="py-1.5 pr-2">{i + 1}</td>
-                  <td className="pr-2 break-all">{e.original_filename}</td>
-                  <td className="pr-2 whitespace-nowrap">{new Date(e.uploaded_at).toLocaleString()}</td>
-                  <td className="pr-2 whitespace-nowrap">{formatBytes(e.size)}</td>
+                  <td className="py-1.5 pe-2">{i + 1}</td>
+                  <td className="pe-2 break-all">{e.original_filename}</td>
+                  <td className="pe-2 whitespace-nowrap">{new Date(e.uploaded_at).toLocaleString()}</td>
+                  <td className="pe-2 whitespace-nowrap">{formatBytes(e.size)}</td>
                   <td className="font-mono break-all">{e.sha256_server ?? e.sha256_client}</td>
                 </tr>
               ))}

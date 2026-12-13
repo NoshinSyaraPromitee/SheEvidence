@@ -50,7 +50,7 @@ export default function JourneyCard({ incidentId }: { incidentId: string }) {
       </ol>
 
       {j.steps.length > 0 && (
-        <ul className="space-y-1 border-l-2 border-violet-200 pl-4 text-sm">
+        <ul className="space-y-1 border-s-2 border-violet-200 ps-4 text-sm">
           {j.steps.map((s, i) => (
             <li key={i}>
               <span className="text-slate-500">{new Date(s.at).toLocaleDateString()}</span> · {t(`stage_${s.stage}` as Key)}

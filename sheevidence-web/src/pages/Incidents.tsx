@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { PrecisionBadge } from "../components/Badges";
+import Blossom from "../components/Blossom";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
 import { useT, type Key } from "../lib/i18n";
@@ -52,14 +53,19 @@ export default function Incidents() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{t("incidents")}</h1>
-        {!showForm && (
-          <button className="btn-primary" onClick={() => setShowForm(true)}>
-            + {t("newIncident")}
-          </button>
-        )}
-      </div>
+      <section className="relative overflow-hidden rounded-[28px] bg-violet-100 px-6 py-9 sm:px-10 sm:py-12">
+        <Blossom className="pointer-events-none absolute -end-10 -top-10 h-56 w-56 opacity-70 sm:h-72 sm:w-72" />
+        <div className="relative max-w-xl">
+          <h1 className="text-4xl font-bold text-violet-950 sm:text-5xl">{t("homeHeading")}</h1>
+          <p className="mt-3 text-lg text-slate-700">{t("homeSub")}</p>
+          {!showForm && (
+            <button className="btn-primary mt-6 px-6 py-3 text-base" onClick={() => setShowForm(true)}>
+              + {t("newIncident")}
+            </button>
+          )}
+        </div>
+      </section>
+      <h2 className="text-2xl font-bold">{t("incidents")}</h2>
 
       {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
 
@@ -145,7 +151,7 @@ export default function Incidents() {
               <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
                 {!settings.discreet && <PrecisionBadge p={i.date_precision} />}
                 {!settings.discreet && <span>{i.occurred_at ?? "—"}</span>}
-                <span className="ml-auto">
+                <span className="ms-auto">
                   {t("created")} {new Date(i.created_at).toLocaleDateString()}
                 </span>
               </div>

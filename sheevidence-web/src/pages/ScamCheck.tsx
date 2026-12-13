@@ -68,7 +68,7 @@ export default function ScamCheck() {
           <li key={f.signal} className="card space-y-2">
             <h2 className="font-semibold">⚠ {t(`sig_${f.signal}` as Key)}</h2>
             <p className="text-sm text-slate-700">{t(`sig_${f.signal}_why` as Key)}</p>
-            <blockquote className="border-l-4 border-amber-300 pl-3 text-xs text-slate-600">“{f.quote}”</blockquote>
+            <blockquote className="border-s-4 border-amber-300 ps-3 text-xs text-slate-600">“{f.quote}”</blockquote>
           </li>
         ))}
       </ul>

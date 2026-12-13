@@ -69,7 +69,7 @@ export default function Passport() {
           </dl>
           <div>
             <h3 className="mb-1 text-sm font-semibold">{t("history")}</h3>
-            <ol className="space-y-1 border-l-2 border-violet-200 pl-4 text-sm">
+            <ol className="space-y-1 border-s-2 border-violet-200 ps-4 text-sm">
               {log.filter((c) => c.evidence_id === e.id).map((c) => (
                 <li key={c.id}>
                   <span className="text-slate-500">{new Date(c.at).toLocaleString()}</span> · {t(`act_${c.action}` as Key)}
